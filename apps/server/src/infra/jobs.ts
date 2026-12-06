@@ -1,0 +1,96 @@
+import { PgBoss, fromDrizzle, type Queue } from 'pg-boss';
+import type { Logger } from 'pino';
+import { z } from 'zod';
+
+import { localeSchema } from '@roadside/contracts';
+import { sql, type Database } from '@roadside/database';
+
+// Every queue, its payload schema and its retry policy in one place. Payloads are validated
+// on enqueue so a bad job never reaches the database.
+export const jobDefinitions = {
+  'email.send': {
+    schema: z.object({
+      template: z.enum(['auth.verify-email', 'auth.reset-password']),
+      to: z.email(),
+      name: z.string(),
+      url: z.url(),
+      locale: localeSchema,
+    }),
+    queue: {
+      retryLimit: 5,
+      retryDelay: 30,
+      retryBackoff: true,
+      expireInSeconds: 60,
+      retentionSeconds: 60 * 60 * 24 * 7,
+      deleteAfterSeconds: 60 * 60 * 24 * 7,
+    },
+  },
+} satisfies Record<string, { schema: z.ZodType; queue: Omit<Queue, 'name'> }>;
+
+export type JobName = keyof typeof jobDefinitions;
+export type JobData<N extends JobName> = z.infer<(typeof jobDefinitions)[N]['schema']>;
+
+export interface EnqueueOptions {
+  /** Enqueue inside this transaction (transactional outbox, ADR-0002). */
+  tx?: Database;
+  singletonKey?: string;
+  startAfterSeconds?: number;
+}
+
+export interface JobQueue {
+  readonly boss: PgBoss;
+  enqueue<N extends JobName>(
+    name: N,
+    data: JobData<N>,
+    options?: EnqueueOptions,
+  ): Promise<string | null>;
+  isStarted(): boolean;
+  stop(timeoutMs: number): Promise<void>;
+}
+
+/**
+ * Starts pg-boss (creating or migrating its `pgboss` schema) and makes sure every queue exists.
+ * Every entry point starts it; only the worker entry registers handlers.
+ */
+export async function startJobQueue(options: {
+  connectionString: string;
+  logger: Logger;
+  /** Run maintenance (expiry, retention, schedules). Only the worker should. */
+  supervise: boolean;
+}): Promise<JobQueue> {
+  const boss = new PgBoss({
+    connectionString: options.connectionString,
+    schema: 'pgboss',
+    application_name: 'roadside-jobs',
+    max: 4,
+    supervise: options.supervise,
+    schedule: options.supervise,
+  });
+  boss.on('error', (error) => options.logger.error({ err: error }, 'job queue error'));
+
+  let started = false;
+  await boss.start();
+  for (const [name, definition] of Object.entries(jobDefinitions)) {
+    await boss.createQueue(name, definition.queue);
+  }
+  started = true;
+
+  return {
+    boss,
+    isStarted: () => started,
+    async enqueue(name, data, enqueueOptions = {}) {
+      const payload = jobDefinitions[name].schema.parse(data);
+      return boss.send(name, payload, {
+        ...(enqueueOptions.tx ? { db: fromDrizzle(enqueueOptions.tx, sql) } : {}),
+        ...(enqueueOptions.singletonKey ? { singletonKey: enqueueOptions.singletonKey } : {}),
+        ...(enqueueOptions.startAfterSeconds
+          ? { startAfter: enqueueOptions.startAfterSeconds }
+          : {}),
+      });
+    },
+    async stop(timeoutMs) {
+      started = false;
+      await boss.stop({ graceful: true, timeout: timeoutMs, close: true });
+    },
+  };
+}
