@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { apiErrorSchema, errorCodes, errorStatus } from './errors.js';
+import { errorCodes } from './codes.js';
+import { apiErrorSchema, errorStatus } from './errors.js';
 
 describe('error contract', () => {
   it('maps every code to an HTTP error status', () => {
