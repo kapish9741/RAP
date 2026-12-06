@@ -131,7 +131,7 @@ The repository root is this folder (`RAP/`); the package name is `roadside-platf
 │   ├── auth/                  # Better Auth config, permission model, guest-token helpers
 │   ├── geospatial/            # PostGIS query builders, RoutingProvider, geo validation, H3 seam
 │   ├── notifications/         # channel abstraction, web push, React Email templates
-│   ├── storage/               # S3-compatible client (R2/MinIO), signed URLs, magic-byte checks  (added)
+│   ├── storage/               # S3-compatible client (R2 / local S3), signed URLs, magic-byte checks  (added)
 │   ├── simulator/             # demo bots (staging only)
 │   ├── ui/                    # shadcn-based components, map components, theme
 │   └── i18n/                  # en + hi resources, formatting helpers (INR, Asia/Kolkata)
@@ -449,7 +449,7 @@ stateDiagram-v2
 ### 5.1 Mechanisms
 
 - **Better Auth** with the Drizzle adapter: email + password, email verification (Mailpit locally, Resend later), password reset, server-side sessions. Session cookie: `HttpOnly; Secure; SameSite=Lax; Domain=.DOMAIN` (cross-subdomain cookies). Locally everything runs on `localhost` ports, and since ports don't affect same-site rules, cookies just work.
-- **Roles live on `users.role`**, set by the server only. One role per account for the pilot ([ADR-0006](adr/0006-better-auth-and-guest-tokens.md); open question §15).
+- **Roles live on `users.role`**, set by the server only. One role per account for the pilot ([ADR-0006](adr/0006-better-auth-and-guest-tokens.md); §15).
 - **Admins** are never created through sign-up. A CLI seed command (`pnpm --filter server admin:create`) creates them, and it's audited.
 - **Guest access token:** 256-bit random, shown to the guest once, stored only as a SHA-256 hash, scoped to **one** service request (and its booking), expires 24 h after the booking reaches a terminal state, and revocable. Sent as `Authorization: Bearer` for REST and in `auth.guestToken` for the socket handshake. The browser keeps it in `localStorage` so a refresh doesn't lose the booking. Not a cookie: that avoids CSRF and keeps it scoped.
 
@@ -567,14 +567,14 @@ LIMIT 20;
 
 - A Protomaps **PMTiles** extract (bbox: Haryana + NCR) produced with the `pmtiles extract` CLI from the Protomaps daily build. Hosted on R2 (public path, HTTP range requests). The fonts (glyphs) and sprites it needs are also self-hosted on R2.
 - MapLibre GL JS with the `pmtiles` protocol handler and the Protomaps basemap style (light and dark flavours, `hi`/`en` label language).
-- Local dev serves the same file from MinIO. Size estimate: low hundreds of MB, to be measured in Phase 3.
+- Local dev serves the same file from the local S3-compatible store. Size estimate: low hundreds of MB, to be measured in Phase 3.
 - Public OSM tile servers are never used.
 
 ### 6.7 Privacy-preserving location
 
 - **Before accept:** the mechanic sees the pickup **snapped to a ~500 m grid** (deterministic snapping, not random noise, which can be averaged away) plus distance rounded to 0.5 km. Exact pickup and landmark are revealed only to the assigned mechanic.
 - Live mechanic location is broadcast only to `booking:{id}`, and only while the booking is in the active set. It stops at COMPLETED or cancellation.
-- **Retention:** `mechanic_locations` older than `LOCATION_RETENTION_DAYS` (default 30) is deleted by a daily job. Service-request pickup coordinates are kept, since they're part of the booking record. Retention for those is an open question.
+- **Retention:** `mechanic_locations` older than `LOCATION_RETENTION_DAYS` (default 30) is deleted by a daily job. Service-request pickup coordinates are kept, since they're part of the booking record. Coarsening them is revisited before real public use (§15).
 
 ---
 
@@ -709,10 +709,10 @@ These are design targets, not measurements. Phase 10 measures them with k6 and r
 
 - **Price estimate** (pure, `domain/pricing`): `base_fee + night_surcharge(base_fee, local time in Asia/Kolkata) + towing ? per_km × max(0, route_km − included_km) : 0`. Returned as itemised lines and snapshotted onto the request. The customer sees the breakdown and must confirm it before dispatch.
 - **Final amount** = base fee (or the visit fee alone if the quote was rejected per §4.4) + approved quote lines + towing distance from the actual route + night surcharge. Stored as `payments.breakdown`.
-- **Cancellation fee:** computed and shown per §4.3. In the pilot it's *recorded as owed*. Cash can't be enforced, especially from guests, and the UI says so honestly. Open question §15.
+- **Cancellation fee:** computed and shown per §4.3. In the pilot it's *recorded as owed*. Cash can't be enforced, especially from guests, and the UI says so honestly. (§15)
 - **Commission:** `commission_bps` from the pricing rule (default 0). At `SETTLED`, a `COMMISSION_DUE` ledger entry is posted. Admin records `SETTLEMENT` entries when a mechanic pays the platform. The mechanic app shows earnings and the amount owed.
 - **`PaymentProvider` interface:** `createIntent`, `verifyWebhook(rawBody, signature)`, `parseEvent`. Only a no-op implementation now. Webhooks must be signature-verified and processed idempotently (UQ on `provider_payment_id`, plus the `notifications`-style dedupe). No fund-splitting or payouts ([ADR-0012](adr/0012-cash-upi-pilot-payments.md)).
-- **GST/invoicing** is out of scope for the pilot (open question).
+- **GST/invoicing** is out of scope for the pilot (§15).
 
 ---
 
@@ -751,7 +751,7 @@ Main resource groups (full list in OpenAPI and Bruno): `auth/*` (Better Auth) ·
 | Postgres | Docker PostGIS (PG 17) | hosted (Phase 11 choice), separate DB/branch | hosted |
 | Redis | Docker `redis:7` | Upstash (separate DB) | Upstash |
 | Email | Mailpit (`:8025`) | Resend (test domain) | Resend (verified domain) |
-| Files | MinIO (S3 API) | R2 `-staging` buckets | R2 |
+| Files | local S3-compatible store (chosen in Phase 2) | R2 `-staging` buckets | R2 |
 | Push | real VAPID (dev keys) | real | real |
 | Simulator | allowed | allowed | **refuses to start** (`APP_ENV=production` hard guard + `is_simulated` excluded in queries) |
 | Swagger UI | on | on | off |
@@ -891,7 +891,7 @@ These are not named in the stack but are needed. **Nothing is installed until yo
 | `fastify-type-provider-zod`, `@fastify/swagger`, `@fastify/swagger-ui`, `@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/cookie`, `@fastify/multipart` | Fastify ecosystem plugins | none sensible |
 | `pg` | Postgres driver shared by Drizzle and pg-boss | `postgres` (pg-boss needs `pg` anyway) |
 | `uuid` (v7) | UUID v7 generation | a 20-line local implementation |
-| `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | R2 / MinIO (S3 API) | `aws4fetch` (smaller) |
+| `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | R2 / local S3 store (S3 API) | `aws4fetch` (smaller) |
 | `file-type` | magic-byte detection for uploads | hand-rolled signatures for JPEG/PNG/PDF/WebP |
 | `pmtiles`, `@protomaps/basemaps` | PMTiles protocol + basemap style for MapLibre | write the style JSON by hand |
 | `@fontsource/geist-sans`, `@fontsource/noto-sans-devanagari` | self-hosted fonts | Google Fonts CDN |
@@ -900,7 +900,7 @@ These are not named in the stack but are needed. **Nothing is installed until yo
 | `resend`, `@react-email/components` | email (in the spec) | — |
 | `@sentry/node`, `@sentry/react` | Sentry (in the spec) | — |
 
-Docker images: `postgis/postgis:17-3.5`. Check for an arm64 build in Phase 1; the fallback is the multi-arch `imresamu/postgis:17-3.5`, maintained by a docker-postgis maintainer. Also `redis:7-alpine`, `axllent/mailpit`, `minio/minio`.
+Docker images (verified 2026-12-06): `imresamu/postgis:17-3.5` (multi-arch; the official `postgis/postgis` image is amd64-only), `redis:7-alpine`, `axllent/mailpit`. **`minio/minio` is no longer pulled from Docker Hub (access denied)**, so the local R2 stand-in will be SeaweedFS or Garage (both arm64), chosen in Phase 2. Local ports: Postgres 54320, Redis 63790, Mailpit 1025/8025, API 4000 (5432/6379/3000 are taken on the dev machine).
 
 ---
 

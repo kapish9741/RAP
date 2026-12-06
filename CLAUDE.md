@@ -5,15 +5,16 @@ Roadside assistance marketplace ("Uber for mechanics"). Customers whose car or b
 Source of truth: [`docs/architecture.md`](docs/architecture.md) · decisions: [`docs/adr/`](docs/adr/) · plan: [`docs/roadmap.md`](docs/roadmap.md) · runbooks: [`docs/runbooks/`](docs/runbooks/).
 
 ## Commands
-_Filled in during Phase 1. Planned:_
+Node 22 (`.nvmrc`), pnpm 10 (`packageManager`). Docker runs through OrbStack (`open -a OrbStack`).
 ```bash
 pnpm install
-docker compose -f infrastructure/docker/compose.yml up -d   # PostGIS, Redis, Mailpit, MinIO
-pnpm db:migrate && pnpm db:seed
-pnpm dev                     # all apps + server
-pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration
-pnpm build
+pnpm infra:up        # PostGIS :54320 (dbs roadside + roadside_test), Redis :63790, Mailpit SMTP :1025 / UI http://localhost:8025
+pnpm infra:down      # stop containers, keep data
+pnpm infra:reset     # stop and DELETE local volumes (asks nothing; local data only)
+pnpm lint && pnpm typecheck && pnpm test
+pnpm format          # prettier --write
 ```
+Still to come in Phase 1: `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev`, `pnpm test:integration`, `pnpm build`.
 
 ## Stack (fixed; change only via ADR after asking)
 - **Frontend:** React, Vite, TS, Tailwind, shadcn/ui, Lucide, Geist (+ Noto Sans Devanagari for Hindi), React Router, TanStack Query, Zustand, React Hook Form, Zod, MapLibre + PMTiles, Turf, i18next. All three apps are PWAs.
