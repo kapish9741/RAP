@@ -1,7 +1,6 @@
-import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createDb, newId, schema, type DbHandle } from '@roadside/database';
+import { createDb, eq, newId, schema, sql, type DbHandle } from '@roadside/database';
 import { resetTestDatabase, testDatabaseUrl } from '@roadside/database/testing';
 
 import { issueGuestToken, resolveGuestPrincipal, revokeGuestTokens } from './guest-token.js';

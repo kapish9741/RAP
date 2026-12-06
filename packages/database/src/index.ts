@@ -2,3 +2,22 @@ export { createDb, type CreateDbOptions, type Database, type DbHandle } from './
 export { newId } from './ids.js';
 export { defaultMigrationsFolder, runMigrations } from './migrate.js';
 export * as schema from './schema/index.js';
+// Re-exported so every package uses this package's single drizzle-orm instance.
+export {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  not,
+  or,
+  sql,
+} from 'drizzle-orm';
+export type { SQL } from 'drizzle-orm';

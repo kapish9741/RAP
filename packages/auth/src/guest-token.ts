@@ -1,8 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
-
-import { newId, schema, type Database } from '@roadside/database';
+import { and, eq, gt, isNull, newId, or, schema, sql, type Database } from '@roadside/database';
 
 import type { Principal } from './permissions.js';
 
