@@ -10,9 +10,9 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 
 | Day | Phases | Target commits | Main deliverables | Accounts you need that day |
 |---|---|---|---|---|
-| 1 | **0** + start of **1** | ~12 | Architecture docs approved; Turborepo + pnpm, shared configs (TS, ESLint, Prettier, Tailwind preset), Docker Compose (PostGIS, Redis, Mailpit, MinIO) | — |
+| 1 | **0** + start of **1** | ~12 | Architecture docs approved; Turborepo + pnpm, shared configs (TS, ESLint, Prettier, Tailwind preset), Docker Compose (PostGIS, Redis, Mailpit) | — |
 | 2 | **1** (rest) | ~18 | Server with api/realtime/worker/main entries, env validation, Drizzle + first migrations, pg-boss, Pino, `/healthz` `/readyz`, Better Auth (verify + reset via Mailpit), permission layer, guest tokens, 3 app shells (shadcn, Geist, i18n en/hi, PWA manifest), GitHub Actions CI | GitHub repo (only when we push) |
-| 3 | **2** | ~15 | Customer profile + vehicles; mechanic onboarding wizard (skills, equipment, vehicle types, radius, availability); document upload (MinIO, magic bytes); admin verification queue; audit log | — |
+| 3 | **2** | ~15 | Customer profile + vehicles; mechanic onboarding wizard (skills, equipment, vehicle types, radius, availability); document upload (local S3 store, magic bytes); admin verification queue; audit log | — |
 | 4 | **3** | ~16 | Online/offline, socket location ingest + throttling + plausibility checks, Redis presence, PostGIS search, RoutingProvider (ORS + fallback), PMTiles map, retention job | **OpenRouteService** API key (free) |
 | 5 | **4** | ~20 | Service requests (guest + registered), price preview, dispatch rounds, offers + expiry, **atomic accept + concurrency test**, booking state machine, start PIN, cancellations + re-dispatch, no-mechanic fallback, idempotency | — |
 | 6 | **5** | ~15 | Socket.IO auth/rooms/validation/rate limits, reconnect + REST resync, live tracking, offer delivery UI, Web Push (VAPID), PWA install flow, wake lock, offer sound | — |

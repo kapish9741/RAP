@@ -131,7 +131,7 @@ The repository root is this folder (`RAP/`); the package name is `roadside-platf
 │   ├── auth/                  # Better Auth config, permission model, guest-token helpers
 │   ├── geospatial/            # PostGIS query builders, RoutingProvider, geo validation, H3 seam
 │   ├── notifications/         # channel abstraction, web push, React Email templates
-│   ├── storage/               # S3-compatible client (R2/MinIO), signed URLs, magic-byte checks  (added)
+│   ├── storage/               # S3-compatible client (R2 / local S3), signed URLs, magic-byte checks  (added)
 │   ├── simulator/             # demo bots (staging only)
 │   ├── ui/                    # shadcn-based components, map components, theme
 │   └── i18n/                  # en + hi resources, formatting helpers (INR, Asia/Kolkata)
@@ -567,7 +567,7 @@ LIMIT 20;
 
 - A Protomaps **PMTiles** extract (bbox: Haryana + NCR) produced with the `pmtiles extract` CLI from the Protomaps daily build. Hosted on R2 (public path, HTTP range requests). The fonts (glyphs) and sprites it needs are also self-hosted on R2.
 - MapLibre GL JS with the `pmtiles` protocol handler and the Protomaps basemap style (light and dark flavours, `hi`/`en` label language).
-- Local dev serves the same file from MinIO. Size estimate: low hundreds of MB, to be measured in Phase 3.
+- Local dev serves the same file from the local S3-compatible store. Size estimate: low hundreds of MB, to be measured in Phase 3.
 - Public OSM tile servers are never used.
 
 ### 6.7 Privacy-preserving location
@@ -751,7 +751,7 @@ Main resource groups (full list in OpenAPI and Bruno): `auth/*` (Better Auth) ·
 | Postgres | Docker PostGIS (PG 17) | hosted (Phase 11 choice), separate DB/branch | hosted |
 | Redis | Docker `redis:7` | Upstash (separate DB) | Upstash |
 | Email | Mailpit (`:8025`) | Resend (test domain) | Resend (verified domain) |
-| Files | MinIO (S3 API) | R2 `-staging` buckets | R2 |
+| Files | local S3-compatible store (chosen in Phase 2) | R2 `-staging` buckets | R2 |
 | Push | real VAPID (dev keys) | real | real |
 | Simulator | allowed | allowed | **refuses to start** (`APP_ENV=production` hard guard + `is_simulated` excluded in queries) |
 | Swagger UI | on | on | off |
@@ -891,7 +891,7 @@ These are not named in the stack but are needed. **Nothing is installed until yo
 | `fastify-type-provider-zod`, `@fastify/swagger`, `@fastify/swagger-ui`, `@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/cookie`, `@fastify/multipart` | Fastify ecosystem plugins | none sensible |
 | `pg` | Postgres driver shared by Drizzle and pg-boss | `postgres` (pg-boss needs `pg` anyway) |
 | `uuid` (v7) | UUID v7 generation | a 20-line local implementation |
-| `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | R2 / MinIO (S3 API) | `aws4fetch` (smaller) |
+| `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | R2 / local S3 store (S3 API) | `aws4fetch` (smaller) |
 | `file-type` | magic-byte detection for uploads | hand-rolled signatures for JPEG/PNG/PDF/WebP |
 | `pmtiles`, `@protomaps/basemaps` | PMTiles protocol + basemap style for MapLibre | write the style JSON by hand |
 | `@fontsource/geist-sans`, `@fontsource/noto-sans-devanagari` | self-hosted fonts | Google Fonts CDN |
@@ -900,7 +900,7 @@ These are not named in the stack but are needed. **Nothing is installed until yo
 | `resend`, `@react-email/components` | email (in the spec) | — |
 | `@sentry/node`, `@sentry/react` | Sentry (in the spec) | — |
 
-Docker images: `postgis/postgis:17-3.5`. Check for an arm64 build in Phase 1; the fallback is the multi-arch `imresamu/postgis:17-3.5`, maintained by a docker-postgis maintainer. Also `redis:7-alpine`, `axllent/mailpit`, `minio/minio`.
+Docker images (verified 2026-12-06): `imresamu/postgis:17-3.5` (multi-arch; the official `postgis/postgis` image is amd64-only), `redis:7-alpine`, `axllent/mailpit`. **`minio/minio` is no longer pulled from Docker Hub (access denied)**, so the local R2 stand-in will be SeaweedFS or Garage (both arm64), chosen in Phase 2. Local ports: Postgres 54320, Redis 63790, Mailpit 1025/8025, API 4000 (5432/6379/3000 are taken on the dev machine).
 
 ---
 
