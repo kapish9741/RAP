@@ -1,0 +1,25 @@
+{
+  "name": "@roadside/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./permissions": "./src/permissions.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@roadside/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@roadside/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
