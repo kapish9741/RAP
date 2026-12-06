@@ -26,7 +26,11 @@ export function parseEnv<TShape extends z.ZodRawShape>(
   schema: z.ZodObject<TShape>,
   source: EnvSource = process.env,
 ): z.infer<z.ZodObject<TShape>> {
-  const result = schema.safeParse(source, { reportInput: false });
+  // `KEY=` in a .env file means "not set", so empty strings count as missing.
+  const normalised = Object.fromEntries(
+    Object.entries(source).map(([key, value]) => [key, value === '' ? undefined : value]),
+  );
+  const result = schema.safeParse(normalised, { reportInput: false });
   if (result.success) return result.data;
 
   const issues = result.error.issues.map((issue) => {

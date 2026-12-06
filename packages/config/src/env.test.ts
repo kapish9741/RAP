@@ -52,6 +52,19 @@ describe('parseEnv', () => {
   });
 });
 
+describe('empty values', () => {
+  it('treats KEY= as unset so defaults and optional fields apply', () => {
+    const env = parseEnv(schema, {
+      APP_ENV: 'local',
+      DATABASE_URL: 'postgres://u:p@localhost:54320/roadside',
+      PORT: '',
+      SIMULATOR_ENABLED: '',
+    });
+    expect(env.PORT).toBe(4000);
+    expect(env.SIMULATOR_ENABLED).toBe(false);
+  });
+});
+
 describe('envKeys', () => {
   it('returns the declared variable names sorted', () => {
     expect(envKeys(schema)).toEqual(['APP_ENV', 'DATABASE_URL', 'PORT', 'SIMULATOR_ENABLED']);
