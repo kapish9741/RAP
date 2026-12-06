@@ -16,7 +16,7 @@
   "dependencies": {
     "@roadside/contracts": "workspace:*",
     "@roadside/database": "workspace:*",
-    "drizzle-orm": "0.45.4"
+    "better-auth": "1.7.29"
   },
   "devDependencies": {
     "@roadside/config": "workspace:*",
