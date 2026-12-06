@@ -1,6 +1,6 @@
 # 0010 — RoutingProvider: OpenRouteService with a labelled approximate fallback
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

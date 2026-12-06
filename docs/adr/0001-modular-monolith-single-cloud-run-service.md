@@ -1,6 +1,6 @@
 # 0001 — Modular monolith, one Cloud Run service, three entry points
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

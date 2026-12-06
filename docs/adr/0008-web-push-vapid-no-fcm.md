@@ -1,6 +1,6 @@
 # 0008 — Web Push via VAPID, no Firebase SDK
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

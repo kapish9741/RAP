@@ -1,6 +1,6 @@
 # 0011 — Cloudflare Worker reverse proxy in front of Cloud Run
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

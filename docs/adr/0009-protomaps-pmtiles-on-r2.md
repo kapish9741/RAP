@@ -1,6 +1,6 @@
 # 0009 — Protomaps PMTiles basemap hosted on Cloudflare R2
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

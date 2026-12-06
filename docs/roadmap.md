@@ -31,7 +31,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 
 ## Phase checklist
 
-- [ ] **Phase 0 — Architecture** (docs only): architecture, ADRs, roadmap, CLAUDE.md
+- [x] **Phase 0 — Architecture** (docs only): architecture, ADRs, roadmap, CLAUDE.md
 - [ ] **Phase 1 — Foundation**
 - [ ] **Phase 2 — Users and providers**
 - [ ] **Phase 3 — Geospatial and presence**

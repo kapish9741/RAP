@@ -1,6 +1,6 @@
 # 0015 — Hosted Postgres choice deferred to Phase 11
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

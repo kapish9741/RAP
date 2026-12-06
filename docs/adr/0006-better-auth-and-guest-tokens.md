@@ -1,6 +1,6 @@
 # 0006 — Better Auth sessions; opaque guest tokens; one role per account
 
-- Status: Proposed (guest token format and single role are open questions for approval)
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

@@ -1,6 +1,6 @@
 # 0014 — Soft delete only where history depends on the row
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Decision

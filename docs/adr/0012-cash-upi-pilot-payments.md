@@ -1,6 +1,6 @@
 # 0012 — Pilot payments: cash/UPI recorded by mechanic, confirmed by customer
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

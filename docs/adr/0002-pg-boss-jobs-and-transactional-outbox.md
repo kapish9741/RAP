@@ -1,6 +1,6 @@
 # 0002 — pg-boss for background jobs and the transactional outbox
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

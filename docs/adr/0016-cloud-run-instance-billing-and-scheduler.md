@@ -1,6 +1,6 @@
 # 0016 — Cloud Run instance-based billing, scale to zero, one Cloud Scheduler job
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

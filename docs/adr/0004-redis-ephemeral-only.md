@@ -1,6 +1,6 @@
 # 0004 — Redis (Upstash) holds ephemeral and coordination data only
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

@@ -1,6 +1,6 @@
 # 0005 — PostGIS-only proximity search; H3 deferred
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

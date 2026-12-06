@@ -1,6 +1,6 @@
 # 0007 — Socket.IO over WebSocket only, Redis adapter and emitter from day one
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context

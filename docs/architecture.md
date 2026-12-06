@@ -1,6 +1,6 @@
 # Architecture — Roadside Assistance Marketplace
 
-Status: **Phase 0 draft, awaiting approval**. Once approved, this document is the source of truth. Any change to a decision recorded here needs an ADR in [`adr/`](adr/).
+Status: **Approved 2026-12-06 (Phase 0).** This document is the source of truth. Any change to a decision recorded here needs an ADR in [`adr/`](adr/).
 
 Contents
 
@@ -18,7 +18,7 @@ Contents
 12. [Environments, deployment and cost](#12-environments-deployment-and-cost)
 13. [Bottlenecks and failure modes](#13-bottlenecks-and-failure-modes)
 14. [Dependencies needing approval](#14-dependencies-needing-approval)
-15. [Open questions](#15-open-questions)
+15. [Resolved questions](#15-resolved-questions-defaults-adopted-2026-12-06)
 
 ---
 
@@ -439,7 +439,7 @@ stateDiagram-v2
 ```
 
 - The amount the mechanic records must equal the booking total. If they differ, the payment goes straight to `DISPUTED`.
-- Nothing becomes "paid" from a frontend signal alone. `CONFIRMED_BY_CUSTOMER` requires the customer's authenticated action. *Auto-confirm after 24 h of customer silence is an open question (§15).*
+- Nothing becomes "paid" from a frontend signal alone. `CONFIRMED_BY_CUSTOMER` requires the customer's authenticated action. If the customer stays silent for 24 h, the payment is auto-confirmed (`auto_confirmed=true`) and remains disputable for 7 days (§15).
 - `SETTLED` means the commission ledger entry has been written. With 0 % commission this happens immediately after confirmation.
 
 ---
@@ -904,15 +904,16 @@ Docker images: `postgis/postgis:17-3.5`. Check for an arm64 build in Phase 1; th
 
 ---
 
-## 15. Open questions
+## 15. Resolved questions (defaults adopted 2026-12-06)
 
-1. **Guest token format:** I propose an *opaque random token stored hashed* (revocable, scoped, no key rotation) instead of a *signed* JWT. OK?
-2. **One role per account:** a mechanic who breaks down uses the guest flow. OK for the pilot?
-3. **Payment auto-confirm:** if the customer doesn't confirm within 24 h after the mechanic records payment, should we (a) auto-confirm with `auto_confirmed=true` (the customer can dispute within 7 days) or (b) escalate to admin? I lean (a).
-4. **Cancellation and unreachable fees** can't be collected in a cash pilot. I propose showing them and recording them as owed, without enforcing. OK?
-5. **Commission:** default 0 % in the pilot?
-6. **GST/tax invoices:** out of scope for the pilot?
-7. **Pickup-coordinate retention** on closed requests: keep indefinitely (part of the booking record) or coarsen to ~1 km after 90 days?
-8. **Node version:** Node 24 (Active LTS) for Docker/CI, and installing it locally via `fnm`? You have Node 22, which also works until its April 2027 EOL.
-9. **Approve the dependency list in §14.**
-10. **Accounts to create (free tiers), and by when:** ORS key (Day 4), Sentry (Day 9), Upstash + Cloudflare + GCP billing + domain (by Day 8, because DNS and Resend domain verification can take hours).
+The owner approved Phase 0 without answering the open questions, so the recommended defaults below apply. Any of them can be changed later through an ADR.
+
+1. **Guest token:** an opaque random token stored hashed, scoped to one request (ADR-0006).
+2. **One role per account.** A mechanic who breaks down uses the guest flow.
+3. **Payment auto-confirm:** if the customer is silent for 24 h after the mechanic records payment, it is auto-confirmed with `auto_confirmed=true`. The customer can still dispute within 7 days.
+4. **Cancellation and unreachable fees** are shown and recorded as owed, not enforced.
+5. **Commission** defaults to 0 %. **GST invoicing** is out of scope for the pilot.
+6. **Pickup coordinates** on closed requests are kept for now. Coarsening them is revisited before real public use.
+7. **Node 22 LTS** (already installed; EOL April 2027): `engines >=22.12`, `.nvmrc` = 22, `node:22` image, CI on 22.
+8. **The §14 dependency list is approved.** Anything new still needs asking.
+9. **Accounts:** ORS key on Day 4, Sentry on Day 9, domain/Cloudflare/GCP/Upstash/Resend started on Day 8.

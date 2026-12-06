@@ -1,6 +1,6 @@
 # 0003 — PostgreSQL + PostGIS + Drizzle; UUID v7 keys; timestamptz
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 
 ## Context
