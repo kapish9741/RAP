@@ -136,6 +136,28 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
 
+  packages/notifications:
+    dependencies:
+      '@roadside/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@roadside/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0
+      vite:
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
+
 packages:
 
   '@better-auth/core@1.7.29':
