@@ -1,12 +1,9 @@
 import { z } from 'zod';
 
-export const roles = ['CUSTOMER', 'MECHANIC', 'ADMIN'] as const;
-export const roleSchema = z.enum(roles);
-export type Role = z.infer<typeof roleSchema>;
+import { locales, roles } from './codes.js';
 
-export const locales = ['en', 'hi'] as const;
+export const roleSchema = z.enum(roles);
 export const localeSchema = z.enum(locales);
-export type Locale = z.infer<typeof localeSchema>;
 
 export const appEnvs = ['local', 'test', 'staging', 'production'] as const;
 

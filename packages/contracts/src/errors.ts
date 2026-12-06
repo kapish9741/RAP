@@ -1,25 +1,9 @@
 import { z } from 'zod';
 
-/**
- * Closed set of error codes the API may return. Clients translate these; the server never sends
- * stack traces or internal messages (architecture §10).
- */
-export const errorCodes = [
-  'VALIDATION',
-  'UNAUTHENTICATED',
-  'FORBIDDEN',
-  'NOT_FOUND',
-  'CONFLICT',
-  'STATE_CONFLICT',
-  'RATE_LIMITED',
-  'CSRF_REJECTED',
-  'IDEMPOTENCY_KEY_REUSED',
-  'SERVICE_UNAVAILABLE',
-  'INTERNAL',
-] as const;
+import { errorCodes, type ErrorCode } from './codes.js';
 
+/** Clients translate these codes; the server never sends stack traces (architecture §10). */
 export const errorCodeSchema = z.enum(errorCodes);
-export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 export const apiErrorSchema = z.object({
   error: z.object({
