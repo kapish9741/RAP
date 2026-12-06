@@ -1,0 +1,22 @@
+{
+  "appName": "Roadside",
+  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "actions": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "signOut": "Sign out",
+    "back": "Back"
+  },
+  "status": {
+    "loading": "Loading…",
+    "offline": "You're offline",
+    "error": "Something went wrong. Please try again."
+  },
+  "emergency": {
+    "notice": "This is not an emergency service. If anyone is hurt or in danger, call 112.",
+    "call": "Call 112"
+  },
+  "comingSoon": "Coming in a later phase."
+}

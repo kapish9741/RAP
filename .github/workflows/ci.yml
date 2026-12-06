@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: imresamu/postgis:17-3.5
+        env:
+          POSTGRES_USER: roadside
+          POSTGRES_PASSWORD: roadside
+          # Integration tests wipe this database; the name must end in _test.
+          POSTGRES_DB: roadside_test
+        ports: ['54320:5432']
+        options: >-
+          --health-cmd "pg_isready -U roadside -d roadside_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ['63790:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['8025:8025', '1025:1025']
+
+    env:
+      TEST_DATABASE_URL: postgres://roadside:roadside@localhost:54320/roadside_test
+      TEST_REDIS_URL: redis://localhost:63790/1
+      MAILPIT_URL: http://localhost:8025
+      VITE_API_URL: http://localhost:4000
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm build

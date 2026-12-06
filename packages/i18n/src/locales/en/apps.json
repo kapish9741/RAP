@@ -1,0 +1,25 @@
+{
+  "customer": {
+    "home": {
+      "title": "Broken down?",
+      "subtitle": "Get a verified mechanic to your location.",
+      "cta": "Get help"
+    },
+    "account": { "title": "Your account" }
+  },
+  "mechanic": {
+    "home": {
+      "title": "Mechanic",
+      "subtitle": "Receive nearby jobs, navigate, and get paid.",
+      "onboardingSoon": "Onboarding (profile, documents, skills) arrives in Phase 2."
+    },
+    "role": "mechanic"
+  },
+  "admin": {
+    "home": {
+      "title": "Operations",
+      "subtitle": "Verification, live map, bookings and complaints."
+    },
+    "role": "admin"
+  }
+}

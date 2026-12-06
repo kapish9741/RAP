@@ -1,0 +1,50 @@
+# Local development infrastructure. Not used in staging or production.
+# Ports are bound to 127.0.0.1 only and shifted off the defaults (5432, 6379),
+# which are already used by Homebrew services on the dev machine.
+# The credentials below are local-only defaults, not secrets.
+name: roadside
+
+services:
+  postgres:
+    # Multi-arch (arm64) build of the PostGIS image; the official postgis/postgis image is amd64-only.
+    image: imresamu/postgis:17-3.5
+    environment:
+      POSTGRES_USER: roadside
+      POSTGRES_PASSWORD: roadside
+      POSTGRES_DB: roadside
+    ports:
+      - '127.0.0.1:54320:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U roadside -d roadside']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    # Ephemeral by design (ADR-0004): no RDB snapshots, no AOF.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '127.0.0.1:63790:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI: http://localhost:8025
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

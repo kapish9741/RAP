@@ -1,0 +1,85 @@
+import type { Redis } from 'ioredis';
+import type { Logger } from 'pino';
+
+import { createAuth, type Auth } from '@roadside/auth';
+import { createDb, type DbHandle } from '@roadside/database';
+import type { EmailTransport } from '@roadside/notifications';
+
+import { allowedOrigins, type ServerEnv } from './env.js';
+import { createEmailTransport } from './infra/email.js';
+import { startJobQueue, type JobQueue } from './infra/jobs.js';
+import { createLogger } from './infra/logger.js';
+import { createRealtimePublisher, type RealtimePublisher } from './infra/publisher.js';
+import { createRedis, waitForRedis } from './infra/redis.js';
+import { createAuthEmailSender } from './modules/identity/auth-email-sender.js';
+
+/** Everything the entry points share. Built once per process. */
+export interface AppContext {
+  env: ServerEnv;
+  logger: Logger;
+  db: DbHandle;
+  redis: Redis;
+  jobs: JobQueue;
+  auth: Auth;
+  publisher: RealtimePublisher;
+  email: EmailTransport;
+  origins: string[];
+  /** Set during graceful shutdown; /readyz turns 503. */
+  draining: boolean;
+  close: () => Promise<void>;
+}
+
+export async function createAppContext(
+  env: ServerEnv,
+  options: { superviseJobs: boolean; logger?: Logger },
+): Promise<AppContext> {
+  const logger = options.logger ?? createLogger(env);
+  const db = createDb({
+    connectionString: env.DATABASE_URL,
+    max: env.DATABASE_POOL_MAX,
+    applicationName: 'roadside-server',
+    onPoolError: (error) => logger.error({ err: error }, 'postgres pool error'),
+  });
+  const redis = createRedis(env.REDIS_URL, logger, 'main');
+  // Redis is not required to start: without it the service runs degraded (architecture §13.2).
+  await waitForRedis(redis).catch((err: unknown) =>
+    logger.warn({ err }, 'redis unavailable at startup; continuing degraded'),
+  );
+  const jobs = await startJobQueue({
+    connectionString: env.DATABASE_URL,
+    logger,
+    supervise: options.superviseJobs,
+  });
+  const origins = allowedOrigins(env);
+  const auth = createAuth({
+    db: db.db,
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.API_PUBLIC_URL,
+    trustedOrigins: origins,
+    cookieDomain: env.COOKIE_DOMAIN,
+    secureCookies: env.API_PUBLIC_URL.startsWith('https://'),
+    clientIpHeader: env.CLIENT_IP_HEADER,
+    email: createAuthEmailSender(jobs),
+  });
+
+  const context: AppContext = {
+    env,
+    logger,
+    db,
+    redis,
+    jobs,
+    auth,
+    publisher: createRealtimePublisher(redis),
+    email: createEmailTransport(env),
+    origins,
+    draining: false,
+    async close() {
+      await jobs
+        .stop(8_000)
+        .catch((err: unknown) => logger.error({ err }, 'job queue stop failed'));
+      redis.disconnect();
+      await db.close();
+    },
+  };
+  return context;
+}
