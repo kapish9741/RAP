@@ -1,0 +1,88 @@
+import { z } from 'zod';
+
+import { appEnvSchema, parseEnv } from '@roadside/config/env';
+
+const originList = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.url()).min(1));
+
+export const serverEnvSchema = z
+  .object({
+    APP_ENV: appEnvSchema,
+    HOST: z.string().default('0.0.0.0'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+
+    DATABASE_URL: z.url(),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+    REDIS_URL: z.url(),
+
+    /** Public origin of this API as browsers see it. */
+    API_PUBLIC_URL: z.url(),
+    CUSTOMER_APP_URL: z.url(),
+    MECHANIC_APP_URL: z.url(),
+    ADMIN_APP_URL: z.url(),
+    /** Extra allowed origins, comma-separated (e.g. a phone tunnel URL). Optional. */
+    EXTRA_ALLOWED_ORIGINS: originList.optional(),
+    /** Parent domain for cross-subdomain cookies, e.g. `.example.in`. Leave empty locally. */
+    COOKIE_DOMAIN: z.string().optional(),
+    BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
+
+    /** Shared secret the Cloudflare Worker proxy adds (ADR-0011). Required in staging/production. */
+    ORIGIN_AUTH_SECRET: z.string().min(32).optional(),
+    /** Header carrying the real client IP, set by the trusted proxy (cf-connecting-ip). */
+    CLIENT_IP_HEADER: z.string().optional(),
+
+    EMAIL_TRANSPORT: z.enum(['mailpit']).default('mailpit'),
+    MAILPIT_URL: z.url().default('http://localhost:8025'),
+    EMAIL_FROM: z.email(),
+    EMAIL_FROM_NAME: z.string().default('Roadside'),
+
+    ENABLE_SWAGGER: z.stringbool().optional(),
+  })
+  .superRefine((env, ctx) => {
+    const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
+    if (!deployed) return;
+    for (const key of ['ORIGIN_AUTH_SECRET', 'CLIENT_IP_HEADER', 'COOKIE_DOMAIN'] as const) {
+      if (!env[key])
+        ctx.addIssue({ code: 'custom', path: [key], message: `is required in ${env.APP_ENV}` });
+    }
+    for (const key of [
+      'API_PUBLIC_URL',
+      'CUSTOMER_APP_URL',
+      'MECHANIC_APP_URL',
+      'ADMIN_APP_URL',
+    ] as const) {
+      if (!env[key].startsWith('https://')) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'must use https outside local' });
+      }
+    }
+  });
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export function loadEnv(source: Record<string, string | undefined> = process.env): ServerEnv {
+  return parseEnv(serverEnvSchema, source);
+}
+
+/** Origins allowed for CORS, CSRF checks, Better Auth and socket handshakes. */
+export function allowedOrigins(env: ServerEnv): string[] {
+  return [
+    ...new Set([
+      new URL(env.CUSTOMER_APP_URL).origin,
+      new URL(env.MECHANIC_APP_URL).origin,
+      new URL(env.ADMIN_APP_URL).origin,
+      ...(env.EXTRA_ALLOWED_ORIGINS ?? []).map((o) => new URL(o).origin),
+    ]),
+  ];
+}
+
+export function swaggerEnabled(env: ServerEnv): boolean {
+  return env.ENABLE_SWAGGER ?? env.APP_ENV !== 'production';
+}
