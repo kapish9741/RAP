@@ -31,6 +31,8 @@ export function base({ tsconfigRootDir }) {
           { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
         ],
         '@typescript-eslint/switch-exhaustiveness-check': 'error',
+        // Async functions often exist to satisfy an async interface (hooks, shutdown steps).
+        '@typescript-eslint/require-await': 'off',
         eqeqeq: ['error', 'always'],
         'no-console': 'error',
         'no-restricted-syntax': ['error', noRoleComparisons],
