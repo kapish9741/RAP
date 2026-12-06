@@ -900,6 +900,8 @@ These are not named in the stack but are needed. **Nothing is installed until yo
 | `resend`, `@react-email/components` | email (in the spec) | — |
 | `@sentry/node`, `@sentry/react` | Sentry (in the spec) | — |
 
+**Dev-only tools added in Phase 1** (approved with the Day 2 go-ahead): `tsx` (run TS in dev), `tsdown` (bundle the server), `pino-pretty` (local log formatting), `socket.io-client` (socket integration tests), `eslint-plugin-react-hooks` and `eslint-plugin-react-refresh`. Pinned versions: TypeScript 6.0 (typescript-eslint does not support 7 yet) and ioredis 6.1.0.
+
 Docker images (verified 2026-12-06): `imresamu/postgis:17-3.5` (multi-arch; the official `postgis/postgis` image is amd64-only), `redis:7-alpine`, `axllent/mailpit`. **`minio/minio` is no longer pulled from Docker Hub (access denied)**, so the local R2 stand-in will be SeaweedFS or Garage (both arm64), chosen in Phase 2. Local ports: Postgres 54320, Redis 63790, Mailpit 1025/8025, API 4000 (5432/6379/3000 are taken on the dev machine).
 
 ---

@@ -7,14 +7,27 @@ Source of truth: [`docs/architecture.md`](docs/architecture.md) · decisions: [`
 ## Commands
 Node 22 (`.nvmrc`), pnpm 10 (`packageManager`). Docker runs through OrbStack (`open -a OrbStack`).
 ```bash
+cp .env.example .env  # then set BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 pnpm install
-pnpm infra:up        # PostGIS :54320 (dbs roadside + roadside_test), Redis :63790, Mailpit SMTP :1025 / UI http://localhost:8025
-pnpm infra:down      # stop containers, keep data
-pnpm infra:reset     # stop and DELETE local volumes (asks nothing; local data only)
+pnpm infra:up         # PostGIS :54320 (dbs roadside + roadside_test), Redis :63790, Mailpit SMTP :1025 / UI http://localhost:8025
+pnpm db:migrate       # apply migrations to DATABASE_URL
+pnpm dev              # API+realtime+worker :4000, customer :5173, mechanic :5174, admin :5175
 pnpm lint && pnpm typecheck && pnpm test
-pnpm format          # prettier --write
+pnpm test:integration # needs infra up; wipes roadside_test only
+pnpm build
+pnpm format           # prettier --write
+pnpm db:generate      # new migration from schema changes (packages/database)
+pnpm --filter @roadside/server admin:create --email <email> --name "<name>"
+pnpm infra:down       # stop containers, keep data
+pnpm infra:reset      # stop and DELETE local volumes (local data only)
 ```
-Still to come in Phase 1: `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev`, `pnpm test:integration`, `pnpm build`.
+Swagger UI: http://localhost:4000/docs · Health: `/healthz`, `/readyz`.
+
+Gotchas:
+- In zsh, quote workspace specs: `pnpm add '@roadside/x@workspace:*'`.
+- Import Drizzle operators (`eq`, `sql`, …) from `@roadside/database`, never from `drizzle-orm`, so there is one Drizzle instance.
+- Browser code imports codes and roles from `@roadside/contracts/codes` (no zod) to keep first-load bundles small.
+- Every new table with `updated_at` needs a `set_updated_at` trigger in its migration (a test enforces it).
 
 ## Stack (fixed; change only via ADR after asking)
 - **Frontend:** React, Vite, TS, Tailwind, shadcn/ui, Lucide, Geist (+ Noto Sans Devanagari for Hindi), React Router, TanStack Query, Zustand, React Hook Form, Zod, MapLibre + PMTiles, Turf, i18next. All three apps are PWAs.
