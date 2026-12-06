@@ -1,4 +1,8 @@
-import { apiErrorSchema, type ErrorCode } from '@roadside/contracts';
+import { errorCodes, type ErrorCode } from '@roadside/contracts/codes';
+
+function isErrorCode(value: unknown): value is ErrorCode {
+  return typeof value === 'string' && (errorCodes as readonly string[]).includes(value);
+}
 
 export class ApiRequestError extends Error {
   constructor(
@@ -33,10 +37,14 @@ export function createApiClient(baseUrl: string) {
     }
     if (response.ok) return (await response.json()) as T;
 
-    const parsed = apiErrorSchema.safeParse(await response.json().catch(() => null));
-    throw parsed.success
-      ? new ApiRequestError(response.status, parsed.data.error.code, parsed.data.error.requestId)
-      : new ApiRequestError(response.status, 'INTERNAL');
+    const body = (await response.json().catch(() => null)) as {
+      error?: { code?: unknown; requestId?: unknown };
+    } | null;
+    const code = body?.error?.code;
+    const requestId = typeof body?.error?.requestId === 'string' ? body.error.requestId : undefined;
+    throw isErrorCode(code)
+      ? new ApiRequestError(response.status, code, requestId)
+      : new ApiRequestError(response.status, 'INTERNAL', requestId);
   };
 }
 
