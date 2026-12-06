@@ -10,10 +10,13 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@roadside/contracts": "workspace:*"
+    "@roadside/contracts": "workspace:*",
+    "@roadside/database": "workspace:*",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@roadside/config": "workspace:*",
