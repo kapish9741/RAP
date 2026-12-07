@@ -736,7 +736,7 @@ Main resource groups (full list in OpenAPI and Bruno): `auth/*` (Better Auth) ·
 - **i18n:** i18next + react-i18next. Namespaces per app plus `common`, with English as the fallback. Numbers and currency go through `Intl.NumberFormat('en-IN'|'hi-IN', {currency:'INR'})`; dates through `Intl.DateTimeFormat` with `timeZone: 'Asia/Kolkata'` ([ADR-0013](adr/0013-i18n-i18next.md)).
 - **Fonts:** Geist has no Devanagari glyphs, so the stack is `Geist, "Noto Sans Devanagari", system-ui`, with Noto Sans Devanagari self-hosted (subset) and loaded only when the locale is `hi`.
 - **PWA:** `vite-plugin-pwa` in `injectManifest` mode (we need our own service worker code for push). Caching: precache the app shell; runtime cache tiles, glyphs and sprites with a size cap; **never** cache API responses that contain booking state.
-- **Performance budget (customer app):** ≤ 200 KB gzipped JS before the map chunk; MapLibre is lazy-loaded after the request is submitted. The first screen is static ("Get help" + the 112 notice) and usable on 3G.
+- **Performance budget (customer app):** ≤ 200 KB gzipped JS before the map chunk (measured: ~146–149 KB per app at Phase 3). MapLibre + PMTiles is a separate ~316 KB gzipped chunk (`@roadside/ui/map`), loaded only on screens that show a map. The first screen is static ("Get help" + the 112 notice) and usable on 3G.
 - **Design:** neutral palette, light and dark themes, Geist, subtle borders, no gradients or emoji. Large tap targets (≥ 48 px) on the customer and mechanic apps.
 - **Local HTTPS on a real phone:** geolocation and push need a secure context. On a laptop `localhost` qualifies, but on a phone it doesn't, so we'll use a free Cloudflare Tunnel (`cloudflared`) when testing on a device (Phase 3/5).
 

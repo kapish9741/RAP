@@ -25,6 +25,20 @@ export const jobDefinitions = {
       deleteAfterSeconds: 60 * 60 * 24 * 7,
     },
   },
+  'presence.sweep': {
+    schema: z.object({}),
+    queue: { retryLimit: 0, expireInSeconds: 60, retentionSeconds: 3600, deleteAfterSeconds: 3600 },
+  },
+  'maintenance.daily': {
+    schema: z.object({}),
+    queue: {
+      retryLimit: 3,
+      retryDelay: 300,
+      expireInSeconds: 600,
+      retentionSeconds: 86400 * 7,
+      deleteAfterSeconds: 86400 * 7,
+    },
+  },
 } satisfies Record<string, { schema: z.ZodType; queue: Omit<Queue, 'name'> }>;
 
 export type JobName = keyof typeof jobDefinitions;

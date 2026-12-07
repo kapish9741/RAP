@@ -3,6 +3,7 @@ import type { Logger } from 'pino';
 
 import { createAuth, type Auth } from '@roadside/auth';
 import { createDb, type DbHandle } from '@roadside/database';
+import type { RoutingProvider } from '@roadside/geospatial';
 import type { EmailTransport } from '@roadside/notifications';
 import { createStorage, type Storage } from '@roadside/storage';
 
@@ -12,6 +13,7 @@ import { startJobQueue, type JobQueue } from './infra/jobs.js';
 import { createLogger } from './infra/logger.js';
 import { createRealtimePublisher, type RealtimePublisher } from './infra/publisher.js';
 import { createRedis, waitForRedis } from './infra/redis.js';
+import { createRouting } from './infra/routing.js';
 import { createAuthEmailSender } from './modules/identity/auth-email-sender.js';
 
 /** Everything the entry points share. Built once per process. */
@@ -25,6 +27,7 @@ export interface AppContext {
   publisher: RealtimePublisher;
   email: EmailTransport;
   storage: Storage;
+  routing: RoutingProvider;
   origins: string[];
   /** Set during graceful shutdown; /readyz turns 503. */
   draining: boolean;
@@ -73,6 +76,7 @@ export async function createAppContext(
     auth,
     publisher: createRealtimePublisher(redis),
     email: createEmailTransport(env),
+    routing: createRouting(env.ORS_API_KEY, redis, logger),
     storage: createStorage({
       endpoint: env.STORAGE_ENDPOINT,
       accessKeyId: env.STORAGE_ACCESS_KEY_ID,

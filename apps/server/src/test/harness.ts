@@ -153,3 +153,53 @@ export const samplePng = Uint8Array.from([
 export const samplePdf = new TextEncoder().encode(
   '%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n',
 );
+
+/** A signed-in mechanic whose profile is already APPROVED, with bike + tyre skills by default. */
+export async function approvedMechanic(
+  h: Harness,
+  name = 'Mech',
+): Promise<{ cookie: string; userId: string; mechanicId: string }> {
+  const {
+    newId: id,
+    schema: s,
+    eq: equals,
+    seedReferenceData: seed,
+  } = await import('@roadside/database');
+  await seed(h.ctx.db.db);
+  const cookie = await verifiedSession(h, `${name.toLowerCase()}-${id()}@example.com`, name);
+  const started = await h.app.inject({
+    method: 'POST',
+    url: '/v1/mechanic/onboarding',
+    headers: asApp(cookie, testOrigins.mechanic),
+  });
+  const mechanicId = started.json<{ id: string }>().id;
+  const [row] = await h.ctx.db.db
+    .update(s.mechanicProfiles)
+    .set({
+      verificationStatus: 'APPROVED',
+      phoneE164: '+919812345678',
+      baseLocation: { lat: 28.9931, lng: 77.0151 },
+    })
+    .where(equals(s.mechanicProfiles.id, mechanicId))
+    .returning();
+  await h.ctx.db.db
+    .insert(s.mechanicVehicleTypes)
+    .values({ mechanicId, vehicleType: 'BIKE' })
+    .onConflictDoNothing();
+  const [skill] = await h.ctx.db.db
+    .select()
+    .from(s.skills)
+    .where(equals(s.skills.code, 'TYRE_REPAIR'));
+  await h.ctx.db.db
+    .insert(s.mechanicSkills)
+    .values({ mechanicId, skillId: skill!.id })
+    .onConflictDoNothing();
+  return { cookie, userId: row!.userId, mechanicId };
+}
+
+/** A GPS fix in central Sonipat with the current device time. */
+export function sonipatFix(
+  over: Partial<{ lat: number; lng: number; accuracyM: number; recordedAt: number }> = {},
+) {
+  return { lat: 28.9931, lng: 77.0151, accuracyM: 15, recordedAt: Date.now(), ...over };
+}

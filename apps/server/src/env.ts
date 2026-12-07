@@ -52,6 +52,12 @@ export const serverEnvSchema = z
     STORAGE_PUBLIC_BUCKET: z.string().min(3),
     STORAGE_PUBLIC_BASE_URL: z.url(),
 
+    /** OpenRouteService key (free Standard plan). Without it every ETA is a labelled approximation. */
+    ORS_API_KEY: z.string().min(10).optional(),
+    LOCATION_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    /** Shared secret for POST /internal/cron/* locally; Cloud Scheduler uses OIDC in Phase 11. */
+    CRON_SECRET: z.string().min(32).optional(),
+
     /** Requests per minute per client IP on /v1/auth/* (sign-in, sign-up, resets). */
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(20),
 

@@ -4,3 +4,5 @@ coverage/
 .turbo/
 docs/
 *.md
+packages/database/migrations/
+infrastructure/maps/out/

@@ -15,6 +15,7 @@
     "@roadside/contracts": "workspace:*",
     "@roadside/database": "workspace:*",
     "@roadside/domain": "workspace:*",
+    "@roadside/geospatial": "workspace:*",
     "@roadside/notifications": "workspace:*",
     "@roadside/storage": "workspace:*",
     "@socket.io/redis-adapter": "8.3.0",

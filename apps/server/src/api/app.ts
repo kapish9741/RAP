@@ -24,6 +24,8 @@ import { adminMechanicRoutes } from './routes/admin-mechanics.routes.js';
 import { customerRoutes } from './routes/customer.routes.js';
 import { mechanicRoutes } from './routes/mechanic.routes.js';
 import { meRoutes } from './routes/me.routes.js';
+import { presenceRoutes } from './routes/presence.routes.js';
+import { forceOffline } from '../modules/presence/presence.js';
 
 export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   const app = Fastify({
@@ -83,6 +85,15 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   meRoutes(app, ctx);
   customerRoutes(app, ctx);
   mechanicRoutes(app, ctx);
-  adminMechanicRoutes(app, ctx);
+  adminMechanicRoutes(app, ctx, {
+    // A suspended mechanic is taken offline immediately so they can't receive offers.
+    onSuspended: (mechanicId) =>
+      forceOffline(
+        { db: ctx.db.db, redis: ctx.redis, logger: ctx.logger },
+        mechanicId,
+        'SUSPENDED',
+      ),
+  });
+  presenceRoutes(app, ctx);
   return app;
 }

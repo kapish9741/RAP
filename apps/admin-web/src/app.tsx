@@ -9,6 +9,7 @@ import { AppShell, Button, ThemeProvider, createAppI18n } from '@roadside/ui';
 const auth = () => import('./routes/auth.js');
 const verification = () => import('./routes/verification.js');
 const audit = () => import('./routes/audit.js');
+const live = () => import('./routes/live.js');
 
 function Layout() {
   const { t } = useTranslation('admin');
@@ -24,6 +25,7 @@ function Layout() {
       title="Roadside · Admin"
       actions={
         <nav className="hidden items-center gap-1 sm:flex">
+          {link('/live', t('nav.live'))}
           {link('/verification', t('nav.verification'))}
           {link('/audit', t('nav.audit'))}
         </nav>
@@ -48,6 +50,7 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await verification()).DetailPage }),
       },
       { path: '/audit', lazy: async () => ({ Component: (await audit()).AuditPage }) },
+      { path: '/live', lazy: async () => ({ Component: (await live()).LivePage }) },
       { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
       {
         path: '/forgot-password',

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 
@@ -10,6 +11,7 @@ import { authClient } from '../lib/auth-client.js';
 import { api } from '../lib/config.js';
 import { useMe } from '../lib/me.js';
 import { useMechanicProfile } from '../lib/profile.js';
+import { DutyView } from './duty.js';
 import { OnboardingView } from './onboarding.js';
 
 function JoinCard() {
@@ -70,6 +72,34 @@ export function HomePage() {
   if (profile.isPending)
     return <p className="text-muted-foreground">{t('common:status.loading')}</p>;
   if (!profile.data) return <Alert variant="destructive">{t('common:status.error')}</Alert>;
-  // The duty screen (online toggle, offers) arrives in Phase 3; until then everyone sees their profile.
-  return <OnboardingView profile={profile.data} />;
+  if (profile.data.verificationStatus !== 'APPROVED')
+    return <OnboardingView profile={profile.data} />;
+  return <ApprovedHome profile={profile.data} />;
+}
+
+/** Verified mechanics land on duty, with their profile one tap away. */
+function ApprovedHome({ profile }: { profile: MechanicProfile }) {
+  const { t } = useTranslation('mechanic');
+  const [tab, setTab] = useState<'duty' | 'profile'>('duty');
+  return (
+    <div className="grid gap-4">
+      <div className="flex gap-2">
+        <Button
+          variant={tab === 'duty' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setTab('duty')}
+        >
+          {t('duty.duty')}
+        </Button>
+        <Button
+          variant={tab === 'profile' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setTab('profile')}
+        >
+          {t('duty.profile')}
+        </Button>
+      </div>
+      {tab === 'duty' ? <DutyView profile={profile} /> : <OnboardingView profile={profile} />}
+    </div>
+  );
 }
