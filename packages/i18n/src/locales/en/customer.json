@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "title": "Your details",
+    "phone": "Mobile number",
+    "phoneHint": "10-digit Indian mobile number. Mechanics use it to call you.",
+    "save": "Save",
+    "saved": "Saved",
+    "consentTitle": "Privacy",
+    "consentBody": "We share your name, phone number and location with the mechanic assigned to your request, and keep booking records as described in the privacy notice.",
+    "consentAccept": "I agree",
+    "consentGiven": "You accepted the privacy notice ({{version}})."
+  },
+  "vehicles": {
+    "title": "Your vehicles",
+    "empty": "No vehicles saved yet.",
+    "add": "Add vehicle",
+    "type": "Type",
+    "bike": "Bike / scooter",
+    "car": "Car",
+    "make": "Make",
+    "model": "Model",
+    "reg": "Registration number",
+    "colour": "Colour",
+    "remove": "Remove",
+    "invalidReg": "Use a registration number like HR10AB1234."
+  }
+}

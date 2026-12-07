@@ -6,6 +6,7 @@
   "dependencies": {
     "@fastify/cors": "11.4.3",
     "@fastify/helmet": "13.2.1",
+    "@fastify/multipart": "10.1.9",
     "@fastify/rate-limit": "11.3.0",
     "@fastify/swagger": "9.9.5",
     "@fastify/swagger-ui": "6.1.5",
@@ -13,7 +14,9 @@
     "@roadside/config": "workspace:*",
     "@roadside/contracts": "workspace:*",
     "@roadside/database": "workspace:*",
+    "@roadside/domain": "workspace:*",
     "@roadside/notifications": "workspace:*",
+    "@roadside/storage": "workspace:*",
     "@socket.io/redis-adapter": "8.3.0",
     "@socket.io/redis-emitter": "5.1.0",
     "better-auth": "1.7.29",

@@ -1,0 +1,39 @@
+{
+  "nav": { "verification": "Verification", "audit": "Audit log" },
+  "queue": {
+    "title": "Mechanic verification",
+    "empty": "Nothing waiting for review.",
+    "submitted": "Submitted",
+    "documents": "{{count}} documents",
+    "demo": "DEMO",
+    "filters": {
+      "SUBMITTED": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended",
+      "DRAFT": "Draft"
+    }
+  },
+  "detail": {
+    "contact": "Contact",
+    "capabilities": "Capabilities",
+    "documents": "Documents",
+    "view": "View",
+    "approve": "Approve",
+    "reject": "Reject",
+    "suspend": "Suspend",
+    "reinstate": "Reinstate",
+    "reason": "Reason (shown to the mechanic)",
+    "flagged": "Flagged for suspicious location data",
+    "history": "History",
+    "signedUrlNote": "Links expire after {{minutes}} minutes and every view is logged."
+  },
+  "audit": {
+    "title": "Audit log",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "when": "When",
+    "more": "Load more"
+  }
+}

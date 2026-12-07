@@ -11,7 +11,7 @@ export function authRoutes(app: FastifyInstance, ctx: AppContext): void {
     method: ['GET', 'POST'],
     url: `${AUTH_BASE_PATH}/*`,
     schema: { hide: true },
-    config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+    config: { rateLimit: { max: ctx.env.AUTH_RATE_LIMIT_PER_MINUTE, timeWindow: '1 minute' } },
     async handler(request, reply) {
       const url = new URL(request.url, ctx.env.API_PUBLIC_URL);
       const headers = toFetchHeaders(request.headers);

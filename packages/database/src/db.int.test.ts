@@ -2,7 +2,8 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createDb, type DbHandle } from './client.js';
-import { users } from './schema/index.js';
+import { auditLogs, mechanicProfiles, skills, users } from './schema/index.js';
+import { seedReferenceData } from './seed/seed.js';
 import { resetTestDatabase, testDatabaseUrl } from './testing.js';
 
 let handle: DbHandle;
@@ -107,5 +108,56 @@ describe('trigger functions', () => {
     await expectPgError(handle.db.execute(sql`UPDATE append_only_probe SET id = 2`), '23001');
     await expectPgError(handle.db.execute(sql`DELETE FROM append_only_probe`), '23001');
     await handle.db.execute(sql`DROP TABLE append_only_probe`);
+  });
+});
+
+describe('geography columns', () => {
+  it('round-trip { lat, lng } through PostGIS', async () => {
+    const [user] = await handle.db
+      .insert(users)
+      .values({ name: 'M', email: 'geo@example.com' })
+      .returning();
+    const [mechanic] = await handle.db
+      .insert(mechanicProfiles)
+      .values({ userId: user!.id, displayName: 'M', baseLocation: { lat: 28.9931, lng: 77.0151 } })
+      .returning();
+    expect(mechanic?.baseLocation?.lat).toBeCloseTo(28.9931, 6);
+    expect(mechanic?.baseLocation?.lng).toBeCloseTo(77.0151, 6);
+
+    // Distance from the Sonipat clock tower to a point ~1.45 km east, computed by PostGIS.
+    const { rows } = await handle.pool.query<{ m: number }>(
+      `SELECT ST_Distance(base_location, ST_SetSRID(ST_MakePoint(77.03, 28.9931), 4326)::geography) AS m
+       FROM mechanic_profiles WHERE id = $1`,
+      [mechanic?.id],
+    );
+    expect(rows[0]?.m).toBeGreaterThan(1400);
+    expect(rows[0]?.m).toBeLessThan(1500);
+  });
+});
+
+describe('audit_logs', () => {
+  it('is append-only', async () => {
+    const [row] = await handle.db
+      .insert(auditLogs)
+      .values({ actorRole: 'SYSTEM', action: 'test.event', entityType: 'test' })
+      .returning();
+    await expectPgError(
+      handle.db.execute(sql`UPDATE audit_logs SET action = 'x' WHERE id = ${row?.id}`),
+      '23001',
+    );
+    await expectPgError(
+      handle.db.execute(sql`DELETE FROM audit_logs WHERE id = ${row?.id}`),
+      '23001',
+    );
+  });
+});
+
+describe('reference data seed', () => {
+  it('is idempotent', async () => {
+    await seedReferenceData(handle.db);
+    await seedReferenceData(handle.db);
+    const rows = await handle.db.select().from(skills);
+    expect(rows.map((r) => r.code).sort()).toContain('TOWING');
+    expect(rows).toHaveLength(7);
   });
 });

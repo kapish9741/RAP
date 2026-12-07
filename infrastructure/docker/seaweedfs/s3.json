@@ -1,0 +1,13 @@
+{
+  "identities": [
+    {
+      "name": "roadside-local",
+      "credentials": [{ "accessKey": "roadside", "secretKey": "roadside-local-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read:roadside-public"]
+    }
+  ]
+}

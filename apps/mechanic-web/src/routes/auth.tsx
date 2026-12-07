@@ -2,12 +2,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { CenteredPage, ForgotPasswordForm, ResetPasswordForm, SignInForm } from '@roadside/ui';
+import {
+  CenteredPage,
+  ForgotPasswordForm,
+  ResetPasswordForm,
+  SignInForm,
+  SignUpForm,
+  VerifyEmailNotice,
+} from '@roadside/ui';
 
 import { authClient } from '../lib/auth-client.js';
 
-// Staff apps have no public sign-up: mechanics register through onboarding (Phase 2) and
-// admins are created with the admin:create CLI.
+// Mechanics sign up here, verify their email, then start onboarding from the home screen.
 
 export function SignInPage() {
   const { t } = useTranslation('auth');
@@ -22,11 +28,38 @@ export function SignInPage() {
           void navigate('/');
         }}
         footer={
-          <Link className="underline underline-offset-4" to="/forgot-password">
-            {t('signIn.forgot')}
-          </Link>
+          <>
+            <Link className="underline underline-offset-4" to="/forgot-password">
+              {t('signIn.forgot')}
+            </Link>
+            <Link className="underline underline-offset-4" to="/sign-up">
+              {t('signIn.createAccount')}
+            </Link>
+          </>
         }
       />
+    </CenteredPage>
+  );
+}
+
+export function SignUpPage() {
+  const navigate = useNavigate();
+  return (
+    <CenteredPage>
+      <SignUpForm
+        client={authClient}
+        verifiedRedirectUrl={`${window.location.origin}/`}
+        onSignedUp={(email) => void navigate(`/verify-email?email=${encodeURIComponent(email)}`)}
+      />
+    </CenteredPage>
+  );
+}
+
+export function VerifyEmailPage() {
+  const [params] = useSearchParams();
+  return (
+    <CenteredPage>
+      <VerifyEmailNotice email={params.get('email') ?? ''} />
     </CenteredPage>
   );
 }

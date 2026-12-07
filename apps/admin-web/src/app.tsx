@@ -1,17 +1,34 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
-import { I18nextProvider } from 'react-i18next';
-import { Outlet, createBrowserRouter } from 'react-router';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import { NavLink, Navigate, Outlet, createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
-import { AppShell, ThemeProvider, createAppI18n } from '@roadside/ui';
+import { AppShell, Button, ThemeProvider, createAppI18n } from '@roadside/ui';
 
 const auth = () => import('./routes/auth.js');
-const home = () => import('./routes/home.js');
+const verification = () => import('./routes/verification.js');
+const audit = () => import('./routes/audit.js');
 
 function Layout() {
+  const { t } = useTranslation('admin');
+  const link = (to: string, label: string) => (
+    <Button asChild variant="ghost" size="sm">
+      <NavLink to={to} className="aria-[current=page]:bg-accent">
+        {label}
+      </NavLink>
+    </Button>
+  );
   return (
-    <AppShell title="Roadside · Admin">
+    <AppShell
+      title="Roadside · Admin"
+      actions={
+        <nav className="hidden items-center gap-1 sm:flex">
+          {link('/verification', t('nav.verification'))}
+          {link('/audit', t('nav.audit'))}
+        </nav>
+      }
+    >
       <Outlet />
     </AppShell>
   );
@@ -21,7 +38,16 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', lazy: async () => ({ Component: (await home()).HomePage }) },
+      { path: '/', element: <Navigate to="/verification" replace /> },
+      {
+        path: '/verification',
+        lazy: async () => ({ Component: (await verification()).QueuePage }),
+      },
+      {
+        path: '/verification/:id',
+        lazy: async () => ({ Component: (await verification()).DetailPage }),
+      },
+      { path: '/audit', lazy: async () => ({ Component: (await audit()).AuditPage }) },
       { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
       {
         path: '/forgot-password',

@@ -1,5 +1,6 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
@@ -19,6 +20,9 @@ import { registerPrincipal } from './plugins/principal.js';
 import { registerSecurity } from './plugins/security.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
+import { adminMechanicRoutes } from './routes/admin-mechanics.routes.js';
+import { customerRoutes } from './routes/customer.routes.js';
+import { mechanicRoutes } from './routes/mechanic.routes.js';
 import { meRoutes } from './routes/me.routes.js';
 
 export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
@@ -62,6 +66,9 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
     keyGenerator: (request) => request.clientIp,
   });
 
+  // Uploads are read into memory with a per-route byte limit (see api/guard.ts).
+  await app.register(multipart, { limits: { files: 1, fields: 5, fileSize: 10 * 1024 * 1024 } });
+
   if (swaggerEnabled(ctx.env)) {
     await app.register(swagger, {
       openapi: { info: { title: 'Roadside API', version: '0.1.0' } },
@@ -73,6 +80,9 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   registerPrincipal(app, ctx);
   healthRoutes(app, ctx);
   authRoutes(app, ctx);
-  meRoutes(app);
+  meRoutes(app, ctx);
+  customerRoutes(app, ctx);
+  mechanicRoutes(app, ctx);
+  adminMechanicRoutes(app, ctx);
   return app;
 }
