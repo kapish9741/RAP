@@ -19,6 +19,8 @@ export const actions = [
   'review:create',
   'complaint:create',
   'vehicle:manage',
+  'customer:profile_manage',
+  'mechanic:onboard',
   'push:subscribe',
   // mechanic
   'mechanic:profile_manage',
@@ -54,13 +56,19 @@ const customerActions: readonly Action[] = [
   'review:create',
   'complaint:create',
   'vehicle:manage',
+  'customer:profile_manage',
+  'mechanic:onboard',
   'push:subscribe',
 ];
 
 /** A guest token covers exactly one request, so guests get the customer actions minus account features. */
-const guestActions = customerActions.filter(
-  (a) => a !== 'vehicle:manage' && a !== 'request:create',
-);
+const accountOnly: readonly Action[] = [
+  'vehicle:manage',
+  'request:create',
+  'customer:profile_manage',
+  'mechanic:onboard',
+];
+const guestActions = customerActions.filter((a) => !accountOnly.includes(a));
 
 const mechanicActions: readonly Action[] = [
   'mechanic:profile_manage',

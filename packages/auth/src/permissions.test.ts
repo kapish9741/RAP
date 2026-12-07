@@ -38,6 +38,13 @@ describe('role grants', () => {
   it('gives guests no account features', () => {
     expect(can(guest, 'vehicle:manage')).toBe(false);
     expect(can(guest, 'request:create')).toBe(false);
+    expect(can(guest, 'mechanic:onboard')).toBe(false);
+  });
+
+  it('lets customers (only) start mechanic onboarding', () => {
+    expect(can(customer, 'mechanic:onboard')).toBe(true);
+    expect(can(mechanic, 'mechanic:onboard')).toBe(false);
+    expect(can(admin, 'mechanic:onboard')).toBe(false);
   });
 
   it('allows the system principal everything', () => {
