@@ -23,6 +23,8 @@ const router = createBrowserRouter([
     children: [
       { path: '/', lazy: async () => ({ Component: (await home()).HomePage }) },
       { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
+      { path: '/sign-up', lazy: async () => ({ Component: (await auth()).SignUpPage }) },
+      { path: '/verify-email', lazy: async () => ({ Component: (await auth()).VerifyEmailPage }) },
       {
         path: '/forgot-password',
         lazy: async () => ({ Component: (await auth()).ForgotPasswordPage }),
