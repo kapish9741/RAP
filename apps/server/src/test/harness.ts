@@ -26,7 +26,7 @@ export interface Harness {
 }
 
 /** A full server (API + realtime + worker) on a random port against the test database. */
-export async function startHarness(): Promise<Harness> {
+export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
   await resetTestDatabase();
   const env = loadEnv({
     APP_ENV: 'test',
@@ -41,8 +41,19 @@ export async function startHarness(): Promise<Harness> {
     BETTER_AUTH_SECRET: 'integration-test-secret-integration-test-secret',
     MAILPIT_URL: process.env.MAILPIT_URL ?? 'http://localhost:8025',
     EMAIL_FROM: 'no-reply@roadside.test',
+    // Functional tests make many auth calls from one IP; rate-limit.int.test.ts covers the limiter.
+    AUTH_RATE_LIMIT_PER_MINUTE: '10000',
+    STORAGE_ENDPOINT: process.env.TEST_S3_ENDPOINT ?? 'http://localhost:8333',
+    STORAGE_ACCESS_KEY_ID: 'roadside',
+    STORAGE_SECRET_ACCESS_KEY: 'roadside-local-secret',
+    STORAGE_PRIVATE_BUCKET: 'roadside-private',
+    STORAGE_PUBLIC_BUCKET: 'roadside-public',
+    STORAGE_PUBLIC_BASE_URL: `${process.env.TEST_S3_ENDPOINT ?? 'http://localhost:8333'}/roadside-public`,
+    ...overrides,
   });
   const ctx = await createAppContext(env, { superviseJobs: true, logger: createLogger(env) });
+  // Start every test file with empty ephemeral state (rate-limit counters, presence).
+  await ctx.redis.flushdb();
   const app = await buildApiApp(ctx);
   await app.ready();
   const realtime = attachRealtime(app.server, ctx);
@@ -99,3 +110,46 @@ export function cookieHeader(setCookie: string | string[] | undefined): string {
   const list = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
   return list.map((c) => c.split(';')[0]).join('; ');
 }
+
+/** Signs up, follows the verification email, and returns the session cookie. */
+export async function verifiedSession(
+  h: Harness,
+  email: string,
+  name = 'Test User',
+): Promise<string> {
+  await h.app.inject({
+    method: 'POST',
+    url: '/v1/auth/sign-up/email',
+    payload: { name, email, password: 'correct-horse-battery', callbackURL: testOrigins.customer },
+  });
+  const link = new URL(firstUrl(await waitForEmail(email, 'Verify your email for Roadside')));
+  const verify = await h.app.inject({ method: 'GET', url: `${link.pathname}${link.search}` });
+  return cookieHeader(verify.headers['set-cookie']);
+}
+
+/** Headers for a cookie-authenticated mutation from the customer app (passes the CSRF guard). */
+export function asApp(cookie: string, origin = testOrigins.customer): Record<string, string> {
+  return { cookie, origin, 'x-requested-with': 'fetch' };
+}
+
+/** Builds a multipart/form-data body with one file field, for app.inject. */
+export function multipartFile(bytes: Uint8Array, filename: string, contentType: string) {
+  const boundary = `----roadside${Date.now()}`;
+  const head = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${contentType}\r\n\r\n`,
+  );
+  const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
+  return {
+    payload: Buffer.concat([head, Buffer.from(bytes), tail]),
+    headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+  };
+}
+
+/** Smallest valid PNG/PDF headers that magic-byte detection recognises. */
+export const samplePng = Uint8Array.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1,
+  0, 0, 0, 1, 8, 6, 0, 0, 0,
+]);
+export const samplePdf = new TextEncoder().encode(
+  '%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n',
+);
