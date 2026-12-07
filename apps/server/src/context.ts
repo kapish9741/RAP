@@ -4,6 +4,7 @@ import type { Logger } from 'pino';
 import { createAuth, type Auth } from '@roadside/auth';
 import { createDb, type DbHandle } from '@roadside/database';
 import type { EmailTransport } from '@roadside/notifications';
+import { createStorage, type Storage } from '@roadside/storage';
 
 import { allowedOrigins, type ServerEnv } from './env.js';
 import { createEmailTransport } from './infra/email.js';
@@ -23,6 +24,7 @@ export interface AppContext {
   auth: Auth;
   publisher: RealtimePublisher;
   email: EmailTransport;
+  storage: Storage;
   origins: string[];
   /** Set during graceful shutdown; /readyz turns 503. */
   draining: boolean;
@@ -71,6 +73,14 @@ export async function createAppContext(
     auth,
     publisher: createRealtimePublisher(redis),
     email: createEmailTransport(env),
+    storage: createStorage({
+      endpoint: env.STORAGE_ENDPOINT,
+      accessKeyId: env.STORAGE_ACCESS_KEY_ID,
+      secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
+      privateBucket: env.STORAGE_PRIVATE_BUCKET,
+      publicBucket: env.STORAGE_PUBLIC_BUCKET,
+      publicBaseUrl: env.STORAGE_PUBLIC_BASE_URL,
+    }),
     origins,
     draining: false,
     async close() {

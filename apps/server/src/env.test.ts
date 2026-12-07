@@ -16,6 +16,12 @@ const local = {
   ADMIN_APP_URL: 'http://localhost:5175',
   BETTER_AUTH_SECRET: 'x'.repeat(32),
   EMAIL_FROM: 'no-reply@roadside.local',
+  STORAGE_ENDPOINT: 'http://localhost:8333',
+  STORAGE_ACCESS_KEY_ID: 'k',
+  STORAGE_SECRET_ACCESS_KEY: 's',
+  STORAGE_PRIVATE_BUCKET: 'roadside-private',
+  STORAGE_PUBLIC_BUCKET: 'roadside-public',
+  STORAGE_PUBLIC_BASE_URL: 'http://localhost:8333/roadside-public',
 };
 
 describe('.env.example', () => {

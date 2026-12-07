@@ -44,6 +44,17 @@ export const serverEnvSchema = z
     EMAIL_FROM: z.email(),
     EMAIL_FROM_NAME: z.string().default('Roadside'),
 
+    /** S3-compatible storage: Cloudflare R2 in staging/production, SeaweedFS locally. */
+    STORAGE_ENDPOINT: z.url(),
+    STORAGE_ACCESS_KEY_ID: z.string().min(1),
+    STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
+    STORAGE_PRIVATE_BUCKET: z.string().min(3),
+    STORAGE_PUBLIC_BUCKET: z.string().min(3),
+    STORAGE_PUBLIC_BASE_URL: z.url(),
+
+    /** Requests per minute per client IP on /v1/auth/* (sign-in, sign-up, resets). */
+    AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(20),
+
     ENABLE_SWAGGER: z.stringbool().optional(),
   })
   .superRefine((env, ctx) => {
