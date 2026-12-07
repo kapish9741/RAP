@@ -90,6 +90,10 @@ export const mechanicProfiles = pgTable(
     ownVehicleReg: text('own_vehicle_reg'),
     /** Home/shop location the service radius is measured from. */
     baseLocation: geographyPoint('base_location'),
+    /** Last accepted position, synced from Redis at most once a minute (architecture §6.1). */
+    lastLocation: geographyPoint('last_location'),
+    lastLocationAt: timestamp('last_location_at', { withTimezone: true }),
+    lastLocationAccuracyM: integer('last_location_accuracy_m'),
     serviceRadiusM: integer('service_radius_m').notNull().default(10_000),
     ratingAvg: numeric('rating_avg', { precision: 3, scale: 2 }).notNull().default('0'),
     ratingCount: integer('rating_count').notNull().default(0),

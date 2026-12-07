@@ -24,3 +24,15 @@ export const documentReviewStatus = pgEnum('document_review_status', [
   'ACCEPTED',
   'REJECTED',
 ]);
+export const presenceEndReason = pgEnum('presence_end_reason', [
+  'MANUAL',
+  'TTL_EXPIRED',
+  'ADMIN',
+  'SUSPENDED',
+]);
+export const locationFlagKind = pgEnum('location_flag_kind', [
+  'TELEPORT',
+  'LOW_ACCURACY',
+  'OUT_OF_REGION',
+  'CLOCK_SKEW',
+]);
