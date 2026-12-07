@@ -1,0 +1,68 @@
+{
+  "join": {
+    "title": "Join as a mechanic",
+    "body": "Create an account, verify your email, then complete your profile for review.",
+    "start": "Start onboarding",
+    "customerAccount": "This email is already used as a customer account. Register with another email."
+  },
+  "status": {
+    "DRAFT": "Complete your profile and submit it for review.",
+    "SUBMITTED": "Submitted. We'll review your documents and let you know.",
+    "APPROVED": "Verified. You can go online and receive jobs.",
+    "REJECTED": "Changes needed: {{reason}}",
+    "SUSPENDED": "Your account is suspended: {{reason}}"
+  },
+  "sections": {
+    "identity": "About you",
+    "photo": "Profile photo",
+    "location": "Base location and radius",
+    "capabilities": "Skills, equipment and vehicles",
+    "hours": "Working hours",
+    "documents": "Documents"
+  },
+  "fields": {
+    "displayName": "Name shown to customers",
+    "phone": "Mobile number",
+    "ownVehicle": "Your vehicle (e.g. Splendor, black)",
+    "ownVehicleReg": "Your vehicle registration",
+    "aadhaarLast4": "Last 4 digits of Aadhaar (optional)",
+    "aadhaarHint": "We never ask for or store your full Aadhaar number.",
+    "radius": "Service radius: {{km}} km",
+    "useCurrentLocation": "Use my current location",
+    "locationSet": "Base set at {{lat}}, {{lng}}",
+    "locationUnavailable": "Location unavailable. Allow location access and try again.",
+    "vehicleTypes": "Vehicles you service",
+    "skills": "Skills",
+    "equipment": "Equipment you carry",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "addSlot": "Add hours",
+    "uploadPhoto": "Upload photo",
+    "uploadDocument": "Upload",
+    "documentKind": "Document type"
+  },
+  "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  "docKinds": {
+    "ID_PROOF": "ID proof",
+    "DRIVING_LICENSE": "Driving licence",
+    "VEHICLE_RC": "Vehicle RC",
+    "SHOP_PHOTO": "Shop photo",
+    "OTHER": "Other"
+  },
+  "gaps": {
+    "title": "Still needed before you can submit",
+    "DISPLAY_NAME": "Name",
+    "PHONE": "Mobile number",
+    "PHOTO": "Profile photo",
+    "BASE_LOCATION": "Base location",
+    "VEHICLE_TYPES": "Vehicle types",
+    "SKILLS": "At least one skill",
+    "DOC_ID_PROOF": "ID proof",
+    "DOC_DRIVING_LICENSE": "Driving licence"
+  },
+  "save": "Save",
+  "submit": "Submit for review",
+  "uploadRejected": "That file can't be used. Upload a JPG, PNG, WebP or PDF up to 10 MB.",
+  "remove": "Remove"
+}

@@ -28,13 +28,17 @@ export function createApiClient(baseUrl: string) {
         credentials: 'include',
         headers: {
           'x-requested-with': 'fetch',
-          ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+          // FormData sets its own multipart boundary; everything else is JSON.
+          ...(init.body !== undefined && !(init.body instanceof FormData)
+            ? { 'content-type': 'application/json' }
+            : {}),
           ...init.headers,
         },
       });
     } catch {
       throw new ApiRequestError(0, 'NETWORK');
     }
+    if (response.status === 204) return undefined as T;
     if (response.ok) return (await response.json()) as T;
 
     const body = (await response.json().catch(() => null)) as {
@@ -49,3 +53,8 @@ export function createApiClient(baseUrl: string) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/** JSON body helper: `api('/v1/x', json('POST', body))`. */
+export function json(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
+  return { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
+}
