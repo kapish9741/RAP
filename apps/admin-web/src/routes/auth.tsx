@@ -19,7 +19,7 @@ export function SignInPage() {
         client={authClient}
         onSignedIn={() => {
           void queryClient.invalidateQueries({ queryKey: ['me'] });
-          void navigate('/');
+          void navigate('/verification');
         }}
         footer={
           <Link className="underline underline-offset-4" to="/forgot-password">

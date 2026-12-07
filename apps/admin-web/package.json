@@ -14,6 +14,7 @@
   "dependencies": {
     "@roadside/auth": "workspace:*",
     "@roadside/contracts": "workspace:*",
+    "@roadside/i18n": "workspace:*",
     "@roadside/ui": "workspace:*",
     "@tanstack/react-query": "5.108.6",
     "lucide-react": "1.88.0",
