@@ -269,6 +269,9 @@ importers:
       '@roadside/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@roadside/geospatial':
+        specifier: workspace:*
+        version: link:../../packages/geospatial
       '@roadside/notifications':
         specifier: workspace:*
         version: link:../../packages/notifications
