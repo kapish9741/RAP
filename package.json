@@ -14,7 +14,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "infra:up": "docker compose -f infrastructure/docker/compose.yml up -d --wait",
+    "infra:up": "docker compose -f infrastructure/docker/compose.yml up -d --wait postgres redis mailpit seaweedfs && docker compose -f infrastructure/docker/compose.yml run --rm seaweedfs-init",
     "infra:down": "docker compose -f infrastructure/docker/compose.yml down",
     "infra:logs": "docker compose -f infrastructure/docker/compose.yml logs -f",
     "infra:reset": "docker compose -f infrastructure/docker/compose.yml down -v",

@@ -46,5 +46,41 @@ services:
       timeout: 3s
       retries: 30
 
+  # Local stand-in for Cloudflare R2 (S3 API on :8333). `roadside-private` holds verification
+  # documents (signed URLs only); `roadside-public` is anonymously readable (avatars, map tiles).
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55
+    command: >-
+      server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0
+      -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+      -volume.max=200 -master.volumeSizeLimitMB=64
+    ports:
+      - '127.0.0.1:8333:8333'
+    volumes:
+      - seaweedfs-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1']
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # One-shot: creates the buckets (idempotent), then exits.
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.55
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        existing=$$(echo 's3.bucket.list' | weed shell -master=seaweedfs:9333)
+        for b in roadside-private roadside-public; do
+          echo "$$existing" | grep -q "$$b" || echo "s3.bucket.create -name $$b" | weed shell -master=seaweedfs:9333
+        done
+        echo 'buckets ready'
+    restart: 'no'
+
 volumes:
   postgres-data:
+  seaweedfs-data:
