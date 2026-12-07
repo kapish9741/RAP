@@ -2,9 +2,11 @@ import type { FastifyError, FastifyInstance } from 'fastify';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
 import { ForbiddenError } from '@roadside/auth';
+import { TransitionError } from '@roadside/domain';
+import { UploadRejectedError } from '@roadside/storage';
 import { errorStatus, type ApiError, type ErrorCode } from '@roadside/contracts';
 
-import { AppError } from '../errors.js';
+import { AppError } from '../../errors.js';
 
 function body(
   code: ErrorCode,
@@ -22,6 +24,16 @@ export function registerErrorHandler(app: FastifyInstance): void {
       return reply
         .status(errorStatus[error.code])
         .send(body(error.code, error.message, request.id, error.fields));
+    }
+    if (error instanceof TransitionError) {
+      return reply
+        .status(409)
+        .send(body('STATE_CONFLICT', 'That action is not allowed right now', request.id));
+    }
+    if (error instanceof UploadRejectedError) {
+      return reply
+        .status(400)
+        .send(body('VALIDATION', 'File rejected', request.id, { file: [error.reason] }));
     }
     if (error instanceof ForbiddenError) {
       return reply

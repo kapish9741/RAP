@@ -9,7 +9,7 @@ import {
   type ResolvedPrincipal,
   type SessionUser,
 } from '../../modules/identity/principal.js';
-import { AppError } from '../errors.js';
+import { AppError } from '../../errors.js';
 
 declare module 'fastify' {
   interface FastifyRequest {

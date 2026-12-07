@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 
-import { AppError } from '../errors.js';
+import { AppError } from '../../errors.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
