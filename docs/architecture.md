@@ -751,7 +751,7 @@ Main resource groups (full list in OpenAPI and Bruno): `auth/*` (Better Auth) ·
 | Postgres | Docker PostGIS (PG 17) | hosted (Phase 11 choice), separate DB/branch | hosted |
 | Redis | Docker `redis:7` | Upstash (separate DB) | Upstash |
 | Email | Mailpit (`:8025`) | Resend (test domain) | Resend (verified domain) |
-| Files | local S3-compatible store (chosen in Phase 2) | R2 `-staging` buckets | R2 |
+| Files | SeaweedFS 4.55 (S3 API on :8333) | R2 `-staging` buckets | R2 |
 | Push | real VAPID (dev keys) | real | real |
 | Simulator | allowed | allowed | **refuses to start** (`APP_ENV=production` hard guard + `is_simulated` excluded in queries) |
 | Swagger UI | on | on | off |
@@ -839,6 +839,10 @@ Prices checked Dec 2026 from the providers' pages, rounded. Conversion at ~₹88
 ### 12.6 Backups
 
 Cloud SQL: automated daily backups with 7 retained, plus PITR. Neon: history restore within the plan's window, plus a **nightly `pg_dump` to a private R2 bucket** (scheduled GitHub Action, free) as our own safety net. The runbook `docs/runbooks/restore.md` is written and tested once in Phase 11.
+
+### 12.7 Uploads (decided in Phase 2)
+
+Uploads go **through the API**, not via presigned PUT URLs. The API streams the multipart body with a byte limit (10 MB documents, 5 MB photos), validates the magic bytes, hashes the file and only then writes it to the bucket. That rejects disguised files before they reach storage, at pilot-scale bandwidth cost. Private documents are read only through 5-minute signed URLs that an admin requests, and each request writes an `admin.document.viewed` audit record. Locally, SeaweedFS stands in for R2 (`minio/minio` is no longer published on Docker Hub).
 
 ---
 

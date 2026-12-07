@@ -33,7 +33,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 
 - [x] **Phase 0 — Architecture** (docs only): architecture, ADRs, roadmap, CLAUDE.md
 - [x] **Phase 1 — Foundation** (PWA manifest + service worker moved to Phase 5, where push needs them)
-- [ ] **Phase 2 — Users and providers**
+- [x] **Phase 2 — Users and providers**
 - [ ] **Phase 3 — Geospatial and presence**
 - [ ] **Phase 4 — Dispatch and bookings**
 - [ ] **Phase 5 — Realtime and push**
