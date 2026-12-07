@@ -64,5 +64,21 @@
   "save": "Save",
   "submit": "Submit for review",
   "uploadRejected": "That file can't be used. Upload a JPG, PNG, WebP or PDF up to 10 MB.",
-  "remove": "Remove"
+  "remove": "Remove",
+  "duty": {
+    "online": "Online",
+    "offline": "Offline",
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "keepOpen": "Keep this app open or installed to receive jobs.",
+    "locating": "Getting your location…",
+    "permissionExplain": "We need your location to send you nearby jobs. It's shared with customers only during a job you accept.",
+    "permissionDenied": "Location access is blocked. Allow it in your browser settings, then try again.",
+    "lastUpdate": "Location updated {{time}}",
+    "notDispatchable": "Your GPS signal is weak. Move to an open area to receive jobs.",
+    "flagged": "We couldn't verify some of your location updates.",
+    "profile": "Profile & documents",
+    "duty": "Duty",
+    "mapNoBasemap": "Map tiles not installed yet"
+  }
 }

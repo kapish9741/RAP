@@ -1,5 +1,9 @@
 {
-  "nav": { "verification": "Verification", "audit": "Audit log" },
+  "nav": {
+    "verification": "Verification",
+    "audit": "Audit log",
+    "live": "Live map"
+  },
   "queue": {
     "title": "Mechanic verification",
     "empty": "Nothing waiting for review.",
@@ -35,5 +39,11 @@
     "entity": "Entity",
     "when": "When",
     "more": "Load more"
+  },
+  "live": {
+    "title": "Online mechanics",
+    "empty": "No mechanics online.",
+    "updated": "Last fix {{time}}",
+    "flagged": "Flagged"
   }
 }
