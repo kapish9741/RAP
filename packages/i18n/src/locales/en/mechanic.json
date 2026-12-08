@@ -80,5 +80,42 @@
     "profile": "Profile & documents",
     "duty": "Duty",
     "mapNoBasemap": "Map tiles not installed yet"
+  },
+  "offer": {
+    "title": "New job",
+    "distance": "{{km}} km away",
+    "eta": "~{{min}} min",
+    "approx": "approx",
+    "earnings": "You earn",
+    "towing": "Towing job",
+    "accept": "Accept",
+    "reject": "Decline",
+    "expiresIn": "{{s}} s",
+    "taken": "This job was taken or expired."
+  },
+  "job": {
+    "title": "Current job",
+    "customer": "Customer",
+    "call": "Call",
+    "navigate": "Navigate",
+    "landmark": "Landmark",
+    "notes": "Notes",
+    "dropoff": "Drop-off",
+    "events": {
+      "START_TRAVEL": "Start travel",
+      "ARRIVE": "I've arrived",
+      "START_TRANSIT": "Start towing",
+      "DELIVER": "Delivered",
+      "COMPLETE": "Mark job complete",
+      "MARK_UNREACHABLE": "Customer not reachable"
+    },
+    "pin": "Enter the customer's 4-digit PIN",
+    "pinSubmit": "Start job",
+    "pinWrong": "Wrong PIN. {{n}} attempts left.",
+    "pinLocked": "Too many wrong PINs. Support has been alerted.",
+    "cancel": "Cancel job",
+    "cancelReason": "Why are you cancelling?",
+    "unreachableHint": "Available 10 minutes after arriving, if you can't reach the customer.",
+    "price": "Estimated price"
   }
 }

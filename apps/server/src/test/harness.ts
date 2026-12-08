@@ -52,8 +52,10 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     ...overrides,
   });
   const ctx = await createAppContext(env, { superviseJobs: true, logger: createLogger(env) });
-  // Start every test file with empty ephemeral state (rate-limit counters, presence).
+  // Start every test file with empty ephemeral state (rate-limit counters, presence)
+  // and the reference catalog every environment has.
   await ctx.redis.flushdb();
+  await (await import('@roadside/database')).seedCatalog(ctx.db.db);
   const app = await buildApiApp(ctx);
   await app.ready();
   const realtime = attachRealtime(app.server, ctx);
@@ -154,19 +156,22 @@ export const samplePdf = new TextEncoder().encode(
   '%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n',
 );
 
-/** A signed-in mechanic whose profile is already APPROVED, with bike + tyre skills by default. */
+export interface MechanicOptions {
+  skills?: string[];
+  equipment?: string[];
+  vehicleTypes?: Array<'BIKE' | 'CAR'>;
+}
+
+/** A signed-in mechanic whose profile is already APPROVED (bike, tyre repair + puncture kit by default). */
 export async function approvedMechanic(
   h: Harness,
   name = 'Mech',
+  options: MechanicOptions = {},
 ): Promise<{ cookie: string; userId: string; mechanicId: string }> {
-  const {
-    newId: id,
-    schema: s,
-    eq: equals,
-    seedReferenceData: seed,
-  } = await import('@roadside/database');
-  await seed(h.ctx.db.db);
-  const cookie = await verifiedSession(h, `${name.toLowerCase()}-${id()}@example.com`, name);
+  const db = await import('@roadside/database');
+  const s = db.schema;
+  await db.seedCatalog(h.ctx.db.db);
+  const cookie = await verifiedSession(h, `${name.toLowerCase()}-${db.newId()}@example.com`, name);
   const started = await h.app.inject({
     method: 'POST',
     url: '/v1/mechanic/onboarding',
@@ -180,20 +185,34 @@ export async function approvedMechanic(
       phoneE164: '+919812345678',
       baseLocation: { lat: 28.9931, lng: 77.0151 },
     })
-    .where(equals(s.mechanicProfiles.id, mechanicId))
+    .where(db.eq(s.mechanicProfiles.id, mechanicId))
     .returning();
-  await h.ctx.db.db
-    .insert(s.mechanicVehicleTypes)
-    .values({ mechanicId, vehicleType: 'BIKE' })
-    .onConflictDoNothing();
-  const [skill] = await h.ctx.db.db
+  for (const vehicleType of options.vehicleTypes ?? ['BIKE']) {
+    await h.ctx.db.db
+      .insert(s.mechanicVehicleTypes)
+      .values({ mechanicId, vehicleType })
+      .onConflictDoNothing();
+  }
+  const skills = await h.ctx.db.db
     .select()
     .from(s.skills)
-    .where(equals(s.skills.code, 'TYRE_REPAIR'));
-  await h.ctx.db.db
-    .insert(s.mechanicSkills)
-    .values({ mechanicId, skillId: skill!.id })
-    .onConflictDoNothing();
+    .where(db.inArray(s.skills.code, options.skills ?? ['TYRE_REPAIR']));
+  for (const skill of skills) {
+    await h.ctx.db.db
+      .insert(s.mechanicSkills)
+      .values({ mechanicId, skillId: skill.id })
+      .onConflictDoNothing();
+  }
+  const kit = await h.ctx.db.db
+    .select()
+    .from(s.equipment)
+    .where(db.inArray(s.equipment.code, options.equipment ?? ['PUNCTURE_KIT']));
+  for (const item of kit) {
+    await h.ctx.db.db
+      .insert(s.mechanicEquipment)
+      .values({ mechanicId, equipmentId: item.id })
+      .onConflictDoNothing();
+  }
   return { cookie, userId: row!.userId, mechanicId };
 }
 
@@ -203,3 +222,83 @@ export function sonipatFix(
 ) {
   return { lat: 28.9931, lng: 77.0151, accuracyM: 15, recordedAt: Date.now(), ...over };
 }
+
+/** Polls until `check` returns a value (not undefined/null/false) or the timeout passes. */
+export async function waitFor<T>(
+  check: () => Promise<T | null | undefined | false>,
+  timeoutMs = 15_000,
+  label = 'condition',
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = await check();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`Timed out waiting for ${label}`);
+}
+
+/** An approved mechanic that is online at `at` (default: 300 m from the Sonipat clock tower). */
+export async function onlineMechanic(
+  h: Harness,
+  name: string,
+  at = { lat: 28.9955, lng: 77.0165 },
+  options: MechanicOptions = {},
+) {
+  const m = await approvedMechanic(h, name, options);
+  const res = await h.app.inject({
+    method: 'POST',
+    url: '/v1/mechanic/presence',
+    headers: asApp(m.cookie, testOrigins.mechanic),
+    payload: { online: true, fix: sonipatFix(at) },
+  });
+  if (res.statusCode !== 200) throw new Error(`could not go online: ${res.body}`);
+  return m;
+}
+
+let phoneCounter = 0;
+/** A unique valid Indian mobile number per call. */
+export function nextPhone(): string {
+  phoneCounter += 1;
+  return `+9197${String(Date.now() % 1e6).padStart(6, '0')}${String(phoneCounter % 100).padStart(2, '0')}`;
+}
+
+export const CONSENT = '2026-12';
+
+/** Creates a guest request through the API after fetching its price, like the customer app does. */
+export async function guestRequest(
+  h: Harness,
+  input: {
+    categoryCode?: string;
+    vehicleType?: 'BIKE' | 'CAR';
+    pickup?: { lat: number; lng: number };
+    dropoff?: { lat: number; lng: number; label: string };
+    phone?: string;
+    key?: string;
+  } = {},
+) {
+  const body = {
+    categoryCode: input.categoryCode ?? 'TYRE',
+    vehicleType: input.vehicleType ?? 'BIKE',
+    pickup: { ...(input.pickup ?? { lat: 28.9931, lng: 77.0151 }), accuracyM: 15 },
+    ...(input.dropoff ? { dropoff: input.dropoff } : {}),
+  };
+  const priced = await h.app.inject({ method: 'POST', url: '/v1/pricing/estimate', payload: body });
+  if (priced.statusCode !== 200) throw new Error(`estimate failed: ${priced.body}`);
+  const res = await h.app.inject({
+    method: 'POST',
+    url: '/v1/service-requests',
+    headers: { 'idempotency-key': input.key ?? `key-${Math.random().toString(36).slice(2, 14)}` },
+    payload: {
+      ...body,
+      landmark: 'Near the clock tower',
+      contact: { name: 'Ravi Guest', phoneE164: input.phone ?? nextPhone() },
+      consentVersion: CONSENT,
+      acceptedTotalPaise: priced.json<{ totalPaise: number }>().totalPaise,
+    },
+  });
+  return res;
+}
+
+export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+export const idem = () => ({ 'idempotency-key': `k-${Math.random().toString(36).slice(2, 14)}` });

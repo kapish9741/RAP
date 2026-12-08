@@ -6,6 +6,7 @@ export * as schema from './schema/index.js';
 export {
   and,
   asc,
+  count,
   desc,
   eq,
   gt,
@@ -15,12 +16,13 @@ export {
   isNull,
   lt,
   lte,
+  max,
   ne,
   not,
   or,
   sql,
 } from 'drizzle-orm';
 export type { SQL } from 'drizzle-orm';
-export { seedReferenceData } from './seed/seed.js';
-export { equipmentSeeds, skillSeeds } from './seed/reference-data.js';
+export { seedCatalog, seedReferenceData } from './seed/seed.js';
+export { categorySeeds, equipmentSeeds, pricingSeeds, skillSeeds } from './seed/reference-data.js';
 export type { LatLng } from './schema/geography.js';

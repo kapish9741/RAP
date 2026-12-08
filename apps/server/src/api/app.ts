@@ -22,6 +22,7 @@ import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { adminMechanicRoutes } from './routes/admin-mechanics.routes.js';
 import { customerRoutes } from './routes/customer.routes.js';
+import { dispatchRoutes } from './routes/dispatch.routes.js';
 import { mechanicRoutes } from './routes/mechanic.routes.js';
 import { meRoutes } from './routes/me.routes.js';
 import { presenceRoutes } from './routes/presence.routes.js';
@@ -95,5 +96,6 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
       ),
   });
   presenceRoutes(app, ctx);
+  dispatchRoutes(app, ctx);
   return app;
 }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createDb, eq, newId, schema, sql, type DbHandle } from '@roadside/database';
-import { resetTestDatabase, testDatabaseUrl } from '@roadside/database/testing';
+import { createDb, eq, schema, sql, type DbHandle } from '@roadside/database';
+import { createTestRequest, resetTestDatabase, testDatabaseUrl } from '@roadside/database/testing';
 
 import { issueGuestToken, resolveGuestPrincipal, revokeGuestTokens } from './guest-token.js';
 
@@ -16,37 +16,21 @@ afterAll(async () => {
   await handle.close();
 });
 
-async function newGuest(): Promise<string> {
-  const [row] = await handle.db
-    .insert(schema.guestContacts)
-    .values({
-      name: 'Ravi',
-      phoneE164: '+919812345678',
-      consentVersion: 'v1',
-      consentAt: new Date(),
-    })
-    .returning({ id: schema.guestContacts.id });
-  return row!.id;
-}
-
 describe('guest token lifecycle', () => {
   it('resolves a fresh token to a guest principal scoped to its request', async () => {
-    const guestContactId = await newGuest();
-    const serviceRequestId = newId();
-    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId });
+    const { requestId, guestContactId } = await createTestRequest(handle.db);
+    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId: requestId });
 
     expect(await resolveGuestPrincipal(handle.db, token)).toEqual({
       kind: 'guest',
       guestContactId,
-      serviceRequestId,
+      serviceRequestId: requestId,
     });
   });
 
   it('never stores the plain token', async () => {
-    const token = await issueGuestToken(handle.db, {
-      guestContactId: await newGuest(),
-      serviceRequestId: newId(),
-    });
+    const { requestId, guestContactId } = await createTestRequest(handle.db);
+    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId: requestId });
     const { rows } = await handle.pool.query<{ n: number }>(
       'SELECT count(*)::int AS n FROM guest_access_tokens WHERE token_hash = $1',
       [token],
@@ -55,30 +39,32 @@ describe('guest token lifecycle', () => {
   });
 
   it('rejects unknown, revoked and expired tokens', async () => {
-    const guestContactId = await newGuest();
-    const serviceRequestId = newId();
-    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId });
+    const first = await createTestRequest(handle.db);
+    const token = await issueGuestToken(handle.db, {
+      guestContactId: first.guestContactId,
+      serviceRequestId: first.requestId,
+    });
 
     expect(await resolveGuestPrincipal(handle.db, `gt_${'A'.repeat(43)}`)).toBeNull();
 
-    await revokeGuestTokens(handle.db, serviceRequestId);
+    await revokeGuestTokens(handle.db, first.requestId);
     expect(await resolveGuestPrincipal(handle.db, token)).toBeNull();
 
-    const expiringRequestId = newId();
+    const second = await createTestRequest(handle.db);
     const expiring = await issueGuestToken(handle.db, {
-      guestContactId,
-      serviceRequestId: expiringRequestId,
+      guestContactId: second.guestContactId,
+      serviceRequestId: second.requestId,
     });
     await handle.db
       .update(schema.guestAccessTokens)
       .set({ expiresAt: sql`now() - interval '1 second'` })
-      .where(eq(schema.guestAccessTokens.serviceRequestId, expiringRequestId));
+      .where(eq(schema.guestAccessTokens.serviceRequestId, second.requestId));
     expect(await resolveGuestPrincipal(handle.db, expiring)).toBeNull();
   });
 
   it('rejects tokens of blocked guests', async () => {
-    const guestContactId = await newGuest();
-    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId: newId() });
+    const { requestId, guestContactId } = await createTestRequest(handle.db);
+    const token = await issueGuestToken(handle.db, { guestContactId, serviceRequestId: requestId });
     await handle.db
       .update(schema.guestContacts)
       .set({ blockedAt: new Date() })

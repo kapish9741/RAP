@@ -23,5 +23,95 @@
     "colour": "Colour",
     "remove": "Remove",
     "invalidReg": "Use a registration number like HR10AB1234."
+  },
+  "request": {
+    "steps": {
+      "location": "Where are you?",
+      "vehicle": "What are you driving?",
+      "problem": "What's wrong?",
+      "details": "Your details",
+      "review": "Check and confirm"
+    },
+    "location": {
+      "useGps": "Use my location",
+      "locating": "Finding you…",
+      "accuracy": "Accurate to about {{m}} m",
+      "weak": "Location is rough (±{{m}} m). Drag the map pin or tap the map to fix it.",
+      "denied": "Location access is off. Tap the map where you are, and add a landmark.",
+      "tapMap": "Tap the map to set your exact spot",
+      "landmark": "Landmark or directions",
+      "landmarkHint": "e.g. opposite HP petrol pump, near the Sector 14 gate"
+    },
+    "vehicle": {
+      "bike": "Bike or scooter",
+      "car": "Car",
+      "saved": "Saved vehicles"
+    },
+    "towing": {
+      "dropoff": "Where should we tow it?",
+      "dropoffHint": "Tap the map to choose the garage location",
+      "dropoffLabel": "Garage name or address"
+    },
+    "details": {
+      "name": "Your name",
+      "phone": "Mobile number",
+      "phoneHint": "The mechanic will call you on this number.",
+      "description": "Anything the mechanic should know? (optional)",
+      "consent": "I agree to share my name, number and location with the assigned mechanic, as described in the privacy notice."
+    },
+    "review": {
+      "title": "Price",
+      "base": "Service charge",
+      "night": "Night charge (10 pm–6 am)",
+      "towing": "Towing distance ({{km}} km)",
+      "total": "Total",
+      "approx": "approx",
+      "visitFee": "If you decline extra work after the mechanic arrives, you pay only the visit fee of {{amount}}.",
+      "cancelFee": "Cancelling after {{minutes}} minutes, once the mechanic is on the way, costs {{amount}}.",
+      "payNote": "Pay the mechanic directly by cash or UPI when the job is done.",
+      "confirm": "Request mechanic",
+      "priceChanged": "The price has changed. Please review it again."
+    },
+    "next": "Next",
+    "back": "Back",
+    "track": {
+      "searching": "Finding a mechanic near you…",
+      "searchingBody": "We're asking verified mechanics nearby. This usually takes under a minute.",
+      "cancel": "Cancel request",
+      "cancelled": "Request cancelled.",
+      "newRequest": "Start a new request",
+      "noMechanic": "No mechanic is available right now",
+      "noMechanicBody": "We couldn't find a free mechanic nearby. Our team has been notified and may call you.",
+      "retry": "Search again",
+      "changeProblem": "Change the problem",
+      "unsafe": "If you're in danger, call 112 now.",
+      "assigned": "Your mechanic is on the way",
+      "pin": "Start PIN",
+      "pinHint": "Read this PIN to the mechanic only when they reach you.",
+      "call": "Call",
+      "eta": "Arrives in about {{min}} min",
+      "etaApprox": "(approx)",
+      "completed": "Job complete. Thank you!",
+      "resume": "Track your current request",
+      "statuses": {
+        "ASSIGNED": "Mechanic assigned",
+        "EN_ROUTE": "On the way",
+        "ARRIVED": "Arrived",
+        "IN_SERVICE": "Working on it",
+        "VEHICLE_LOADED": "Vehicle loaded",
+        "IN_TRANSIT_TO_GARAGE": "Towing to garage",
+        "DELIVERED": "Delivered to garage",
+        "COMPLETED": "Completed",
+        "CLOSED": "Closed",
+        "CANCELLED_BY_CUSTOMER": "Cancelled by you",
+        "CANCELLED_BY_MECHANIC": "Mechanic cancelled",
+        "CANCELLED_BY_ADMIN": "Cancelled by support",
+        "CUSTOMER_UNREACHABLE": "Mechanic couldn't reach you",
+        "DISPUTED": "Under review"
+      },
+      "cancelReason": "Why are you cancelling?",
+      "cancelFeeWarning": "A cancellation fee of {{amount}} applies now.",
+      "demo": "Demo mechanic"
+    }
   }
 }

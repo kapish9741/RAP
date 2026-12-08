@@ -36,3 +36,37 @@ export const locationFlagKind = pgEnum('location_flag_kind', [
   'OUT_OF_REGION',
   'CLOCK_SKEW',
 ]);
+export const requestStatus = pgEnum('request_status', [
+  'CREATED',
+  'SEARCHING',
+  'ASSIGNED',
+  'NO_MECHANIC_FOUND',
+  'CANCELLED_BY_CUSTOMER',
+]);
+export const offerStatus = pgEnum('offer_status', [
+  'PENDING',
+  'ACCEPTED',
+  'REJECTED',
+  'EXPIRED',
+  'SUPERSEDED',
+]);
+export const bookingKind = pgEnum('booking_kind', ['ROADSIDE', 'TOWING']);
+export const bookingStatus = pgEnum('booking_status', [
+  'ASSIGNED',
+  'EN_ROUTE',
+  'ARRIVED',
+  'IN_SERVICE',
+  'VEHICLE_LOADED',
+  'IN_TRANSIT_TO_GARAGE',
+  'DELIVERED',
+  'COMPLETED',
+  'CLOSED',
+  'CANCELLED_BY_CUSTOMER',
+  'CANCELLED_BY_MECHANIC',
+  'CANCELLED_BY_ADMIN',
+  'CUSTOMER_UNREACHABLE',
+  'DISPUTED',
+]);
+export const actorType = pgEnum('actor_type', ['USER', 'GUEST', 'SYSTEM', 'ADMIN']);
+export const etaSource = pgEnum('eta_source', ['ROUTED', 'APPROX']);
+export const idempotencyStatus = pgEnum('idempotency_status', ['IN_PROGRESS', 'DONE']);

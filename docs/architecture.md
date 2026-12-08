@@ -668,6 +668,14 @@ These are design targets, not measurements. Phase 10 measures them with k6 and r
 - Stored in `idempotency_keys`, scoped per principal. The row is inserted `IN_PROGRESS` **in the same transaction** as the mutation; the response is stored on commit.
 - Same key + same body → the stored response is replayed. Same key + different body → `422 IDEMPOTENCY_KEY_REUSED`. Same key still in progress → `409` with `Retry-After: 1`. Keys expire after 24 h (cleanup job).
 
+### 7.7 Implementation notes (Phase 4)
+
+- **Round jobs carry `afterRound`.** A round job is ignored if another job has already run a later round. That makes the "everyone rejected, go now" shortcut and the scheduled expiry job safe to race: whichever runs first does the work, and the other exits.
+- **Accept is its own transaction**, separate from the idempotency-key transaction. Its outcome, the booking or a 409, is what gets stored against the key.
+- **Wrong PIN attempts are committed before the error is returned**, and the PIN endpoint is deliberately not idempotency-wrapped, so a retry always counts.
+- **Concurrency test** (`apps/server/src/modules/dispatch/dispatch.int.test.ts`): 50 parallel accepts across 3 offers plus a racing customer cancel. It asserts exactly one booking and one accepted offer with the rest superseded, or a clean cancellation with no booking. Stable over repeated runs.
+- **Simulated mechanics** can serve any request outside production (`allowSimulated`), so a real customer demo request can be served by bots.
+
 ---
 
 ## 8. Realtime and Web Push

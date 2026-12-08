@@ -5,6 +5,7 @@ import type { LiveMechanic, LocationAck, LocationFix, PresenceState } from '@roa
 import {
   SONIPAT_SERVICE_REGION,
   checkPlausibility,
+  haversineM,
   isDispatchable,
   type LocationFix as DomainFix,
 } from '@roadside/domain';
@@ -31,6 +32,26 @@ interface PresenceValue {
   serverTs: number;
   pgSyncedAt: number;
   dispatchable: boolean;
+  /** Last sampled trail point during an active booking. */
+  trail?: { lat: number; lng: number; ts: number } | undefined;
+}
+
+/** Trail sampling during active bookings: at most one point per 15 s or per 50 m moved. */
+const TRAIL_MIN_INTERVAL_MS = 15_000;
+const TRAIL_MIN_DISTANCE_M = 50;
+
+async function activeBooking(db: Database, mechanicId: string) {
+  const [row] = await db
+    .select({ id: schema.bookings.id, status: schema.bookings.status })
+    .from(schema.bookings)
+    .where(
+      and(
+        eq(schema.bookings.mechanicId, mechanicId),
+        sql`${schema.bookings.status} IN ('ASSIGNED','EN_ROUTE','ARRIVED','IN_SERVICE','VEHICLE_LOADED','IN_TRANSIT_TO_GARAGE','DELIVERED')`,
+      ),
+    )
+    .limit(1);
+  return row ?? null;
 }
 
 export interface PresenceDeps {
@@ -228,8 +249,12 @@ export async function ingestLocation(
   options: { minIntervalMs?: number } = {},
 ): Promise<LocationAck> {
   const now = deps.now?.() ?? Date.now();
-  const minIntervalMs = options.minIntervalMs ?? MIN_INTERVAL_IDLE_MS;
   const mechanic = await mechanicForUser(deps.db, userId);
+  const booking = await activeBooking(deps.db, mechanic.id);
+  // Faster cadence while driving to the customer or the garage (architecture §6.2).
+  const moving = booking?.status === 'EN_ROUTE' || booking?.status === 'IN_TRANSIT_TO_GARAGE';
+  const minIntervalMs =
+    options.minIntervalMs ?? (moving ? MIN_INTERVAL_EN_ROUTE_MS : MIN_INTERVAL_IDLE_MS);
   const previous = await readPresence(deps, mechanic.id);
 
   if (previous === null)
@@ -269,6 +294,26 @@ export async function ingestLocation(
       (previous !== 'unavailable' && !previous.dispatchable));
   if (needsSync) await syncPostgres(deps.db, mechanic.id, domainFix);
 
+  let trail = previous === 'unavailable' ? undefined : previous.trail;
+  if (booking) {
+    const due =
+      !trail ||
+      now - trail.ts >= TRAIL_MIN_INTERVAL_MS ||
+      haversineM(trail, fix) >= TRAIL_MIN_DISTANCE_M;
+    if (due) {
+      await deps.db.insert(schema.mechanicLocations).values({
+        mechanicId: mechanic.id,
+        bookingId: booking.id,
+        location: { lat: fix.lat, lng: fix.lng },
+        accuracyM: Math.round(fix.accuracyM),
+        speedMps: fix.speedMps ?? null,
+        heading: fix.heading ?? null,
+        recordedAt: new Date(fix.recordedAt),
+      });
+      trail = { lat: fix.lat, lng: fix.lng, ts: now };
+    }
+  }
+
   const value: PresenceValue = {
     lat: fix.lat,
     lng: fix.lng,
@@ -277,6 +322,7 @@ export async function ingestLocation(
     serverTs: now,
     pgSyncedAt: needsSync ? now : pgSyncedAt,
     dispatchable: check.dispatchable,
+    trail,
   };
   await writePresence(deps, mechanic.id, value);
   return { accepted: true, reason: 'OK', presence: state(value, minIntervalMs) };

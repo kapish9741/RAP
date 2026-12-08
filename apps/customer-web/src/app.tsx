@@ -7,13 +7,14 @@ import { RouterProvider } from 'react-router/dom';
 import { AppShell, Button, ThemeProvider, createAppI18n } from '@roadside/ui';
 
 import { useMe } from './lib/me.js';
-import { HelpPage } from './routes/help.js';
 import { HomePage } from './routes/home.js';
 
 // Forms (react-hook-form, zod) load only when an auth or account screen is opened,
 // keeping the "Get help" first screen small on slow connections (architecture §11).
 const auth = () => import('./routes/auth.js');
 const account = () => import('./routes/account.js');
+const wizard = () => import('./routes/request-wizard.js');
+const tracker = () => import('./routes/request-tracker.js');
 
 function Layout() {
   const { t } = useTranslation('auth');
@@ -41,7 +42,11 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/help', element: <HelpPage /> },
+      { path: '/help', lazy: async () => ({ Component: (await wizard()).RequestWizardPage }) },
+      {
+        path: '/request/:id',
+        lazy: async () => ({ Component: (await tracker()).RequestTrackerPage }),
+      },
       { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
       { path: '/sign-up', lazy: async () => ({ Component: (await auth()).SignUpPage }) },
       { path: '/verify-email', lazy: async () => ({ Component: (await auth()).VerifyEmailPage }) },
