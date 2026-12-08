@@ -246,7 +246,11 @@ export async function ingestLocation(
   deps: PresenceDeps,
   userId: string,
   fix: LocationFix,
-  options: { minIntervalMs?: number } = {},
+  options: {
+    minIntervalMs?: number;
+    /** Called with the active booking when an accepted fix should be shared with the customer. */
+    onShared?: (bookingId: string, fix: LocationFix, at: number) => void;
+  } = {},
 ): Promise<LocationAck> {
   const now = deps.now?.() ?? Date.now();
   const mechanic = await mechanicForUser(deps.db, userId);
@@ -325,6 +329,7 @@ export async function ingestLocation(
     trail,
   };
   await writePresence(deps, mechanic.id, value);
+  if (booking) options.onShared?.(booking.id, fix, now);
   return { accepted: true, reason: 'OK', presence: state(value, minIntervalMs) };
 }
 
