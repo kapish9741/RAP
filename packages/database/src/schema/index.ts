@@ -5,3 +5,5 @@ export * from './geography.js';
 export * from './guests.js';
 export * from './people.js';
 export * from './presence.js';
+export * from './catalog.js';
+export * from './dispatch.js';

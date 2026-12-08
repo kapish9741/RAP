@@ -1,5 +1,5 @@
 import { createDb } from './client.js';
-import { seedReferenceData } from './seed/seed.js';
+import { seedCatalog } from './seed/seed.js';
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -8,8 +8,8 @@ if (!url) {
 }
 const handle = createDb({ connectionString: url, max: 1, applicationName: 'roadside-seed' });
 try {
-  await seedReferenceData(handle.db);
-  process.stdout.write('Reference data seeded.\n');
+  await seedCatalog(handle.db);
+  process.stdout.write('Reference data, service categories and pilot prices seeded.\n');
 } finally {
   await handle.close();
 }

@@ -21,6 +21,6 @@ export {
   sql,
 } from 'drizzle-orm';
 export type { SQL } from 'drizzle-orm';
-export { seedReferenceData } from './seed/seed.js';
-export { equipmentSeeds, skillSeeds } from './seed/reference-data.js';
+export { seedCatalog, seedReferenceData } from './seed/seed.js';
+export { categorySeeds, equipmentSeeds, pricingSeeds, skillSeeds } from './seed/reference-data.js';
 export type { LatLng } from './schema/geography.js';
