@@ -14,3 +14,4 @@ export * from './components/select.js';
 export * from './i18n.js';
 export * from './lib/cn.js';
 export * from './theme.js';
+export { safeStorage } from './lib/storage.js';
