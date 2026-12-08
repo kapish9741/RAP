@@ -1,7 +1,16 @@
 {
   "appName": "Roadside",
-  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "actions": {
     "continue": "Continue",
     "cancel": "Cancel",
@@ -18,5 +27,23 @@
     "notice": "This is not an emergency service. If anyone is hurt or in danger, call 112.",
     "call": "Call 112"
   },
-  "comingSoon": "Coming in a later phase."
+  "comingSoon": "Coming in a later phase.",
+  "connection": {
+    "connecting": "Connecting…",
+    "connected": "Live",
+    "reconnecting": "Reconnecting…",
+    "offline": "Offline"
+  },
+  "notifications": {
+    "enable": "Turn on notifications",
+    "enabled": "Notifications on",
+    "denied": "Notifications are blocked in your browser settings.",
+    "iosInstall": "On iPhone, tap Share → Add to Home Screen, then open the app from your home screen to get notifications.",
+    "why": "Get an alert when your mechanic is assigned and arrives, even if this tab is in the background."
+  },
+  "install": {
+    "title": "Install the app",
+    "body": "Installed apps open faster and can receive job alerts in the background.",
+    "action": "Install"
+  }
 }
