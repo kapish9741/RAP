@@ -14,6 +14,7 @@ import { findCandidates, type Candidate, type RoutingProvider } from '@roadside/
 import type { JobQueue } from '../../infra/jobs.js';
 import type { RealtimePublisher } from '../../infra/publisher.js';
 import { rooms } from '../../infra/publisher.js';
+import { enqueuePush } from '../push/push.js';
 import { loadDispatchSettings } from '../settings/settings.js';
 import { SYSTEM, recordRequestEvent } from '../shared/events.js';
 
@@ -327,7 +328,17 @@ export async function runDispatchRound(deps: DispatchDeps, job: RoundJob): Promi
         })
         .onConflictDoNothing()
         .returning({ id: schema.dispatchOffers.id });
-      if (offer) notify.push({ mechanicUserId: b.candidate.userId, offerId: offer.id });
+      if (offer) {
+        notify.push({ mechanicUserId: b.candidate.userId, offerId: offer.id });
+        // Reaches the mechanic even with the app in the background (ADR-0008).
+        await enqueuePush(deps.jobs, tx, {
+          target: { userId: b.candidate.userId },
+          kind: 'OFFER_NEW',
+          url: '/',
+          topic: `offer-${req.id.slice(-12)}`,
+          dedupeKey: `offer:${offer.id}`,
+        });
+      }
     }
     await tx
       .update(schema.dispatchRounds)

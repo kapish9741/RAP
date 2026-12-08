@@ -8,6 +8,7 @@ import { and, eq, gt, inArray, ne, schema, sql, type Database } from '@roadside/
 import { AppError } from '../../errors.js';
 import { rooms } from '../../infra/publisher.js';
 import { mechanicBookingView, offerView, type BookingViewDeps } from '../bookings/views.js';
+import { enqueuePush } from '../push/push.js';
 import { violatedConstraint } from '../requests/idempotency.js';
 import { recordBookingEvent, recordRequestEvent } from '../shared/events.js';
 import { triggerNextRound, type DispatchDeps } from './round.js';
@@ -157,6 +158,14 @@ export async function acceptOffer(
       payload: { offerId, mechanicId },
     });
     await recordBookingEvent(tx, { bookingId: booking.id, from: null, to: 'ASSIGNED', principal });
+    await enqueuePush(deps.jobs, tx, {
+      target: request.customerUserId
+        ? { userId: request.customerUserId }
+        : { guestContactId: request.guestContactId! },
+      kind: 'BOOKING_ASSIGNED',
+      url: `/request/${request.id}`,
+      dedupeKey: `assigned:${booking.id}`,
+    });
     return { booking, request };
   });
 
@@ -179,12 +188,10 @@ export async function acceptOffer(
         });
     }
   }
-  if (request.customerUserId) {
-    deps.publisher.toRoom(rooms.user(request.customerUserId), 'request:status', {
-      requestId: request.id,
-      status: 'ASSIGNED',
-    });
-  }
+  const assigned = { requestId: request.id, status: 'ASSIGNED', bookingId: booking.id };
+  deps.publisher.toRoom(rooms.request(request.id), 'request:status', assigned);
+  if (request.customerUserId)
+    deps.publisher.toRoom(rooms.user(request.customerUserId), 'request:status', assigned);
   return mechanicBookingView(deps, booking, request);
 }
 

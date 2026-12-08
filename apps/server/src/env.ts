@@ -58,6 +58,21 @@ export const serverEnvSchema = z
     /** Shared secret for POST /internal/cron/* locally; Cloud Scheduler uses OIDC in Phase 11. */
     CRON_SECRET: z.string().min(32).optional(),
 
+    /** Web Push VAPID keys (ADR-0008). Generate with `pnpm --filter @roadside/server vapid:generate`. */
+    VAPID_PUBLIC_KEY: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{80,100}$/)
+      .optional(),
+    VAPID_PRIVATE_KEY: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{40,50}$/)
+      .optional(),
+    /** Contact for push services, e.g. mailto:ops@example.in. */
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:\/\/)/)
+      .optional(),
+
     /** Requests per minute per client IP on /v1/auth/* (sign-in, sign-up, resets). */
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(20),
 

@@ -1,6 +1,8 @@
 import type { AppContext } from '../context.js';
 import { dispatchDeps } from '../modules/dispatch/deps.js';
+import { runBookingWatchdog } from '../modules/bookings/watchdog.js';
 import { runDispatchRound } from '../modules/dispatch/round.js';
+import { deliverPush } from '../modules/push/push.js';
 import { deleteOldLocations, sweepStalePresence } from '../modules/presence/presence.js';
 import type { JobData } from '../infra/jobs.js';
 import { emailSendHandler } from './handlers/email-send.js';
@@ -21,6 +23,22 @@ export async function startWorker(ctx: AppContext): Promise<void> {
     { pollingIntervalSeconds: 1, batchSize: 5 },
     async (jobs) => {
       for (const job of jobs) await runDispatchRound(deps, job.data);
+    },
+  );
+
+  await boss.work<JobData<'push.send'>>(
+    'push.send',
+    { pollingIntervalSeconds: 1, batchSize: 10 },
+    async (jobs) => {
+      for (const job of jobs)
+        await deliverPush({ db: ctx.db.db, sender: ctx.push, logger: ctx.logger }, job.data);
+    },
+  );
+  await boss.work<JobData<'booking.watchdog'>>(
+    'booking.watchdog',
+    { pollingIntervalSeconds: 5 },
+    async (jobs) => {
+      for (const job of jobs) await runBookingWatchdog(deps, job.data.bookingId);
     },
   );
 

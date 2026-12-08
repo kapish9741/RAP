@@ -44,6 +44,13 @@
     "title": "ऑनलाइन मैकेनिक",
     "empty": "कोई मैकेनिक ऑनलाइन नहीं है।",
     "updated": "आखिरी लोकेशन {{time}}",
-    "flagged": "चिह्नित"
+    "flagged": "चिह्नित",
+    "alerts": {
+      "NO_MECHANIC_FOUND": "कोई मैकेनिक नहीं मिला",
+      "PIN_LOCKED": "स्टार्ट पिन लॉक हुआ",
+      "MECHANIC_SILENT": "मैकेनिक 10+ मिनट से संपर्क में नहीं",
+      "MECHANIC_CANCELLED": "मैकेनिक ने काम रद्द किया",
+      "CUSTOMER_UNREACHABLE": "ग्राहक से संपर्क नहीं"
+    }
   }
 }

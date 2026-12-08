@@ -16,6 +16,7 @@ import { and, desc, eq, inArray, schema, sql, type Database } from '@roadside/da
 import { AppError } from '../../errors.js';
 import { rooms } from '../../infra/publisher.js';
 import type { OfferDeps } from '../dispatch/offers.js';
+import { enqueuePush } from '../push/push.js';
 import { loadDispatchSettings } from '../settings/settings.js';
 import { SYSTEM, recordBookingEvent, recordRequestEvent } from '../shared/events.js';
 import { customerBookingView, mechanicBookingView, mechanicLivePosition } from './views.js';
@@ -165,18 +166,23 @@ async function applyTransition(
   return updated;
 }
 
+/** Status changes go to the booking room (guests included) and the customer's own room. */
 function notifyCustomer(
   deps: BookingDeps,
   request: RequestRow,
   bookingId: string,
   status: BookingStatus,
 ) {
-  if (request.customerUserId) {
-    deps.publisher.toRoom(rooms.user(request.customerUserId), 'booking:status', {
-      bookingId,
-      status,
-    });
-  }
+  const payload = { bookingId, requestId: request.id, status };
+  deps.publisher.toRoom(rooms.booking(bookingId), 'booking:status', payload);
+  if (request.customerUserId)
+    deps.publisher.toRoom(rooms.user(request.customerUserId), 'booking:status', payload);
+}
+
+function customerTarget(request: RequestRow) {
+  return request.customerUserId
+    ? { userId: request.customerUserId }
+    : { guestContactId: request.guestContactId! };
 }
 
 /** Mechanic-driven steps (travel, arrive, towing legs, complete, unreachable). */
@@ -218,6 +224,22 @@ export async function mechanicTransition(
   const updated = await deps.db.transaction(async (tx) => {
     const row = await applyTransition(tx, l, to, principal, extra);
     if (to === 'COMPLETED' || to === 'CUSTOMER_UNREACHABLE') await finishRequest(tx, l.request.id);
+    if (to === 'EN_ROUTE') {
+      // Watches for the mechanic going silent mid-job (architecture §13.2).
+      await deps.jobs.enqueue(
+        'booking.watchdog',
+        { bookingId: row.id },
+        { tx, startAfterSeconds: 120, singletonKey: `watchdog:${row.id}` },
+      );
+    }
+    if (to === 'ARRIVED' || to === 'COMPLETED') {
+      await enqueuePush(deps.jobs, tx, {
+        target: customerTarget(l.request),
+        kind: to === 'ARRIVED' ? 'MECHANIC_ARRIVED' : 'BOOKING_COMPLETED',
+        url: `/request/${l.request.id}`,
+        dedupeKey: `${to}:${row.id}`,
+      });
+    }
     if (to === 'CUSTOMER_UNREACHABLE') {
       // Visit fee is owed but not enforceable in the cash pilot; admin follows up (§9).
       const [rule] = await tx

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Phone, Star } from 'lucide-react';
-import { Suspense, lazy, useState } from 'react';
+import { BellRing, Phone, Star } from 'lucide-react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -10,18 +10,21 @@ import {
   Alert,
   Badge,
   Button,
+  ConnectionIndicator,
   DemoBadge,
   EmergencyNotice,
   Field,
   Section,
   Textarea,
   json,
+  usePushSubscription,
+  useRealtime,
   useTheme,
 } from '@roadside/ui';
 
-import { api } from '../lib/config.js';
+import { api, apiUrl } from '../lib/config.js';
 import { mapAssetsUrl, tilesUrl } from '../lib/map-config.js';
-import { clearTracked, guestHeaders, newIdempotencyKey } from '../lib/session.js';
+import { clearTracked, guestHeaders, loadTracked, newIdempotencyKey } from '../lib/session.js';
 
 const MapView = lazy(() => import('@roadside/ui/map'));
 const BEFORE_SERVICE = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED'];
@@ -31,6 +34,41 @@ function useDark() {
   return (
     theme === 'dark' ||
     (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  );
+}
+
+/** Opt-in for status alerts while this tab is in the background (ADR-0008). */
+function NotifyCard({ requestId }: { requestId: string }) {
+  const { t, i18n } = useTranslation();
+  const getPublicKey = useCallback(
+    async () => (await api<{ publicKey: string | null }>('/v1/push/public-key')).publicKey,
+    [],
+  );
+  const register = useCallback(
+    (sub: PushSubscriptionJSON & { locale: 'en' | 'hi' }) =>
+      api<void>('/v1/push/subscriptions', {
+        ...json('POST', { endpoint: sub.endpoint, keys: sub.keys, locale: sub.locale }),
+        headers: guestHeaders(requestId),
+      }),
+    [requestId],
+  );
+  const push = usePushSubscription({
+    getPublicKey,
+    register,
+    locale: i18n.language === 'hi' ? 'hi' : 'en',
+  });
+  if (push.support === 'granted' || push.support === 'unsupported') return null;
+  if (push.support === 'needs-install')
+    return <p className="text-xs text-muted-foreground">{t('notifications.iosInstall')}</p>;
+  if (push.support === 'denied') return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+      <span className="text-muted-foreground">{t('notifications.why')}</span>
+      <Button size="sm" variant="outline" onClick={() => void push.enable()} disabled={push.busy}>
+        <BellRing />
+        {t('notifications.enable')}
+      </Button>
+    </div>
   );
 }
 
@@ -77,14 +115,49 @@ export function RequestTrackerPage() {
   const [reason, setReason] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
 
-  // Polling every 3 s keeps state authoritative; Phase 5 adds socket pushes on top.
+  const [stale, setStale] = useState(false);
+  const bookingId = queryClient.getQueryData<RequestView>(['request', id])?.booking?.id;
+  const tracked = loadTracked();
+  // Socket pushes trigger refetches; the REST view stays the source of truth (architecture §8.1).
+  const { state: connection } = useRealtime({
+    apiUrl,
+    enabled: Boolean(id),
+    guestToken: tracked?.requestId === id ? tracked.guestToken : null,
+    rooms: [`request:${id}`, ...(bookingId ? [`booking:${bookingId}`] : [])],
+    onConnect: () => void queryClient.invalidateQueries({ queryKey: ['request', id] }),
+    subscribe: (socket) => {
+      const refresh = () => {
+        setStale(false);
+        void queryClient.invalidateQueries({ queryKey: ['request', id] });
+      };
+      socket.on('request:status', refresh);
+      socket.on('booking:status', refresh);
+      socket.on('booking:mechanic_stale', () => setStale(true));
+      // Move the mechanic marker immediately; the next fetch brings a fresh ETA.
+      socket.on('booking:location', (p) => {
+        setStale(false);
+        queryClient.setQueryData<RequestView>(['request', id], (old) =>
+          old?.booking
+            ? {
+                ...old,
+                booking: { ...old.booking, mechanicLocation: { lat: p.lat, lng: p.lng, at: p.at } },
+              }
+            : old,
+        );
+      });
+    },
+  });
+  const live = connection === 'connected';
   const request = useQuery({
     queryKey: ['request', id],
     queryFn: () => api<RequestView>(`/v1/service-requests/${id}`, { headers: guestHeaders(id) }),
+    // With a live socket we only need occasional refreshes (ETA); without one, poll.
     refetchInterval: (q) =>
       q.state.data && !q.state.data.isActive && q.state.data.booking?.status !== 'COMPLETED'
         ? false
-        : 3000,
+        : live
+          ? 15_000
+          : 3_000,
   });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['request', id] });
   const post = (path: string, body?: unknown) =>
@@ -123,10 +196,12 @@ export function RequestTrackerPage() {
         <Section
           title={t('request.track.searching')}
           description={t('request.track.searchingBody')}
+          actions={<ConnectionIndicator state={connection} />}
         >
           <div className="h-1 overflow-hidden rounded bg-muted">
             <div className="h-full w-1/3 animate-[pulse_1.5s_ease-in-out_infinite] bg-primary" />
           </div>
+          <NotifyCard requestId={id} />
           {confirmCancel ? (
             <>
               <Field id="reason" label={t('request.track.cancelReason')}>
@@ -200,6 +275,8 @@ export function RequestTrackerPage() {
         }
       >
         <MechanicCard booking={b} />
+        {stale ? <Alert>{t('request.track.mechanicStale')}</Alert> : null}
+        <ConnectionIndicator state={connection} />
         {b.startPin ? (
           <div className="grid gap-1 rounded-lg border p-4 text-center">
             <p className="text-sm text-muted-foreground">{t('request.track.pin')}</p>

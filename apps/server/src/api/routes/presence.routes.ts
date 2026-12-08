@@ -14,6 +14,7 @@ import {
 
 import type { AppContext } from '../../context.js';
 import { AppError } from '../../errors.js';
+import { rooms } from '../../infra/publisher.js';
 import {
   getPresence,
   goOffline,
@@ -54,7 +55,16 @@ export function presenceRoutes(app: FastifyInstance, ctx: AppContext): void {
     { schema: { tags, body: locationFixSchema, response: { 200: locationAckSchema } } },
     async (request) => {
       const { principal } = await authorizeUser(app, request, 'mechanic:presence');
-      return ingestLocation(deps, principal.userId, request.body);
+      return ingestLocation(deps, principal.userId, request.body, {
+        onShared: (bookingId, fix, at) =>
+          ctx.publisher.toRoom(rooms.booking(bookingId), 'booking:location', {
+            bookingId,
+            lat: fix.lat,
+            lng: fix.lng,
+            heading: fix.heading ?? null,
+            at: new Date(at).toISOString(),
+          }),
+      });
     },
   );
 

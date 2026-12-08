@@ -11,9 +11,21 @@ import type {
   PresenceState,
 } from '@roadside/contracts';
 import { formatDateTime } from '@roadside/i18n';
-import { Alert, Badge, Button, Section, json, useTheme } from '@roadside/ui';
+import {
+  Alert,
+  Badge,
+  Button,
+  ConnectionIndicator,
+  Section,
+  json,
+  useRealtime,
+  useTheme,
+} from '@roadside/ui';
 
-import { api } from '../lib/config.js';
+import { api, apiUrl } from '../lib/config.js';
+import { playOfferSound, unlockOfferSound } from '../lib/offer-sound.js';
+import { useWakeLock } from '../lib/wake-lock.js';
+import { ReadinessCards } from './readiness-cards.js';
 import { useGeolocation } from '../lib/geolocation.js';
 import { mapAssetsUrl, tilesUrl } from '../lib/map-config.js';
 import { JobPanel } from './job-panel.js';
@@ -36,10 +48,37 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
   });
   const online = presence.data?.online ?? false;
   const geo = useGeolocation(online);
+  useWakeLock(online);
+
+  // Offers and job updates arrive over the socket; polling below is only a safety net.
+  const { state: connection, socket: socketRef } = useRealtime({
+    apiUrl,
+    enabled: true,
+    onConnect: () => {
+      void queryClient.invalidateQueries({ queryKey: ['offers'] });
+      void queryClient.invalidateQueries({ queryKey: ['active-booking'] });
+      void queryClient.invalidateQueries({ queryKey: ['presence'] });
+    },
+    subscribe: (socket) => {
+      socket.on('offer:new', () => {
+        playOfferSound();
+        void queryClient.invalidateQueries({ queryKey: ['offers'] });
+      });
+      socket.on(
+        'offer:revoked',
+        () => void queryClient.invalidateQueries({ queryKey: ['offers'] }),
+      );
+      socket.on(
+        'booking:status',
+        () => void queryClient.invalidateQueries({ queryKey: ['active-booking'] }),
+      );
+    },
+  });
+  const live = connection === 'connected';
   const active = useQuery({
     queryKey: ['active-booking'],
     queryFn: () => api<{ booking: BookingMechanicView | null }>('/v1/mechanic/bookings/active'),
-    refetchInterval: 5_000,
+    refetchInterval: live ? 30_000 : 5_000,
   });
   const booking = active.data?.booking ?? null;
   // Offers are polled every 3 s while online and free; Phase 5 adds socket + Web Push delivery.
@@ -50,7 +89,7 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
       offers: await api<OfferView[]>('/v1/mechanic/offers'),
       receivedAt: Date.now(),
     }),
-    refetchInterval: 3_000,
+    refetchInterval: live ? 15_000 : 3_000,
   });
   const offer = offers.data?.offers[0];
   const moving = booking?.status === 'EN_ROUTE' || booking?.status === 'IN_TRANSIT_TO_GARAGE';
@@ -77,12 +116,17 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
     const timer = setInterval(() => {
       const fix = latest.current;
       if (!fix) return;
+      const socket = socketRef.current;
+      if (socket?.connected) {
+        socket.emit('location:update', fix, () => undefined);
+        return;
+      }
       void api<LocationAck>('/v1/mechanic/location', json('POST', fix))
         .then((ack) => queryClient.setQueryData(['presence'], ack.presence))
         .catch(() => undefined); // transient network errors: the next tick retries
     }, sendEvery);
     return () => clearInterval(timer);
-  }, [online, queryClient, sendEvery]);
+  }, [online, queryClient, sendEvery, socketRef]);
 
   const dark =
     theme === 'dark' ||
@@ -94,6 +138,7 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
 
   return (
     <div className="grid max-w-3xl gap-4">
+      <ReadinessCards />
       {offer && offers.data ? (
         <OfferCard key={offer.id} offer={offer} receivedAt={offers.data.receivedAt} />
       ) : null}
@@ -102,6 +147,7 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
           <span className="flex items-center gap-2">
             {online ? t('duty.online') : t('duty.offline')}
             <Badge variant={online ? 'success' : 'outline'}>{online ? '●' : '○'}</Badge>
+            <ConnectionIndicator state={connection} />
           </span>
         }
         description={t('duty.keepOpen')}
@@ -121,7 +167,11 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
           variant={online ? 'outline' : 'default'}
           className="w-full"
           disabled={toggle.isPending || geo.permission === 'unsupported'}
-          onClick={() => toggle.mutate(!online)}
+          onClick={() => {
+            // This tap is the user gesture that lets the offer alert make sound later.
+            unlockOfferSound();
+            toggle.mutate(!online);
+          }}
         >
           <Power className="size-6" />
           {toggle.isPending && !online

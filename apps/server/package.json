@@ -48,6 +48,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "admin:create": "tsx --env-file-if-exists=../../.env src/cli/admin-create.ts"
+    "admin:create": "tsx --env-file-if-exists=../../.env src/cli/admin-create.ts",
+    "vapid:generate": "tsx src/cli/vapid-generate.ts"
   }
 }

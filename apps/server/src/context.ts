@@ -4,7 +4,7 @@ import type { Logger } from 'pino';
 import { createAuth, type Auth } from '@roadside/auth';
 import { createDb, type DbHandle } from '@roadside/database';
 import type { RoutingProvider } from '@roadside/geospatial';
-import type { EmailTransport } from '@roadside/notifications';
+import { createPushSender, type EmailTransport, type PushSender } from '@roadside/notifications';
 import { createStorage, type Storage } from '@roadside/storage';
 
 import { allowedOrigins, type ServerEnv } from './env.js';
@@ -28,6 +28,8 @@ export interface AppContext {
   email: EmailTransport;
   storage: Storage;
   routing: RoutingProvider;
+  /** Null when VAPID keys are not configured. */
+  push: PushSender | null;
   origins: string[];
   /** Set during graceful shutdown; /readyz turns 503. */
   draining: boolean;
@@ -77,6 +79,14 @@ export async function createAppContext(
     publisher: createRealtimePublisher(redis),
     email: createEmailTransport(env),
     routing: createRouting(env.ORS_API_KEY, redis, logger),
+    push:
+      env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT
+        ? createPushSender({
+            publicKey: env.VAPID_PUBLIC_KEY,
+            privateKey: env.VAPID_PRIVATE_KEY,
+            subject: env.VAPID_SUBJECT,
+          })
+        : null,
     storage: createStorage({
       endpoint: env.STORAGE_ENDPOINT,
       accessKeyId: env.STORAGE_ACCESS_KEY_ID,

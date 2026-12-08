@@ -40,6 +40,39 @@ export const jobDefinitions = {
       deleteAfterSeconds: 86400 * 3,
     },
   },
+  'push.send': {
+    schema: z.object({
+      userId: z.uuid().optional(),
+      guestContactId: z.uuid().optional(),
+      kind: z.enum([
+        'OFFER_NEW',
+        'BOOKING_ASSIGNED',
+        'MECHANIC_ARRIVED',
+        'BOOKING_COMPLETED',
+        'MECHANIC_STALE',
+      ]),
+      url: z.string().startsWith('/'),
+      topic: z.string().max(32).nullable(),
+    }),
+    // Offers are worthless after 30 s, so failed pushes retry only briefly.
+    queue: {
+      retryLimit: 2,
+      retryDelay: 5,
+      expireInSeconds: 30,
+      retentionSeconds: 86400,
+      deleteAfterSeconds: 86400 * 2,
+    },
+  },
+  'booking.watchdog': {
+    schema: z.object({ bookingId: z.uuid() }),
+    queue: {
+      retryLimit: 1,
+      retryDelay: 10,
+      expireInSeconds: 30,
+      retentionSeconds: 86400,
+      deleteAfterSeconds: 86400 * 2,
+    },
+  },
   'presence.sweep': {
     schema: z.object({}),
     queue: { retryLimit: 0, expireInSeconds: 60, retentionSeconds: 3600, deleteAfterSeconds: 3600 },

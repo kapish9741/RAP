@@ -111,7 +111,8 @@
       },
       "cancelReason": "Why are you cancelling?",
       "cancelFeeWarning": "A cancellation fee of {{amount}} applies now.",
-      "demo": "Demo mechanic"
+      "demo": "Demo mechanic",
+      "mechanicStale": "We've lost contact with your mechanic's phone. You can call them directly."
     }
   }
 }
