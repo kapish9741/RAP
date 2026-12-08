@@ -6,6 +6,7 @@ export * as schema from './schema/index.js';
 export {
   and,
   asc,
+  count,
   desc,
   eq,
   gt,
@@ -15,6 +16,7 @@ export {
   isNull,
   lt,
   lte,
+  max,
   ne,
   not,
   or,
