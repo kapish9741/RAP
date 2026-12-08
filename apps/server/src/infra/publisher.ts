@@ -20,5 +20,9 @@ export function createRealtimePublisher(redis: Redis): RealtimePublisher {
 
 export const rooms = {
   user: (userId: string) => `user:${userId}`,
+  /** Guests and the customer follow their request here while it is being dispatched. */
+  request: (requestId: string) => `request:${requestId}`,
+  /** Both parties of a booking: status changes and the mechanic's live location. */
+  booking: (bookingId: string) => `booking:${bookingId}`,
   admin: 'admin',
 } as const;
