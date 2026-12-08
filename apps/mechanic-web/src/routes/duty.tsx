@@ -3,18 +3,27 @@ import { MapPin, Power } from 'lucide-react';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { LocationAck, MechanicProfile, PresenceState } from '@roadside/contracts';
+import type {
+  BookingMechanicView,
+  LocationAck,
+  MechanicProfile,
+  OfferView,
+  PresenceState,
+} from '@roadside/contracts';
 import { formatDateTime } from '@roadside/i18n';
 import { Alert, Badge, Button, Section, json, useTheme } from '@roadside/ui';
 
 import { api } from '../lib/config.js';
 import { useGeolocation } from '../lib/geolocation.js';
 import { mapAssetsUrl, tilesUrl } from '../lib/map-config.js';
+import { JobPanel } from './job-panel.js';
+import { OfferCard } from './offer-card.js';
 
 const MapView = lazy(() => import('@roadside/ui/map'));
 
-/** Idle cadence (architecture §6.2). The server throttles independently. */
-const SEND_EVERY_MS = 25_000;
+/** Client cadence (architecture §6.2): 25 s idle, 5 s while driving. The server throttles too. */
+const IDLE_EVERY_MS = 25_000;
+const MOVING_EVERY_MS = 5_000;
 
 export function DutyView({ profile }: { profile: MechanicProfile }) {
   const { t, i18n } = useTranslation('mechanic');
@@ -27,6 +36,25 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
   });
   const online = presence.data?.online ?? false;
   const geo = useGeolocation(online);
+  const active = useQuery({
+    queryKey: ['active-booking'],
+    queryFn: () => api<{ booking: BookingMechanicView | null }>('/v1/mechanic/bookings/active'),
+    refetchInterval: 5_000,
+  });
+  const booking = active.data?.booking ?? null;
+  // Offers are polled every 3 s while online and free; Phase 5 adds socket + Web Push delivery.
+  const offers = useQuery({
+    queryKey: ['offers'],
+    enabled: online && !booking,
+    queryFn: async () => ({
+      offers: await api<OfferView[]>('/v1/mechanic/offers'),
+      receivedAt: Date.now(),
+    }),
+    refetchInterval: 3_000,
+  });
+  const offer = offers.data?.offers[0];
+  const moving = booking?.status === 'EN_ROUTE' || booking?.status === 'IN_TRANSIT_TO_GARAGE';
+  const sendEvery = moving ? MOVING_EVERY_MS : IDLE_EVERY_MS;
 
   const toggle = useMutation({
     mutationFn: async (goOnline: boolean) =>
@@ -52,9 +80,9 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
       void api<LocationAck>('/v1/mechanic/location', json('POST', fix))
         .then((ack) => queryClient.setQueryData(['presence'], ack.presence))
         .catch(() => undefined); // transient network errors: the next tick retries
-    }, SEND_EVERY_MS);
+    }, sendEvery);
     return () => clearInterval(timer);
-  }, [online, queryClient]);
+  }, [online, queryClient, sendEvery]);
 
   const dark =
     theme === 'dark' ||
@@ -62,8 +90,13 @@ export function DutyView({ profile }: { profile: MechanicProfile }) {
   const here = geo.fix ?? profile.baseLocation;
   const lng = i18n.language === 'hi' ? 'hi' : 'en';
 
+  if (booking) return <JobPanel booking={booking} />;
+
   return (
     <div className="grid max-w-3xl gap-4">
+      {offer && offers.data ? (
+        <OfferCard key={offer.id} offer={offer} receivedAt={offers.data.receivedAt} />
+      ) : null}
       <Section
         title={
           <span className="flex items-center gap-2">
