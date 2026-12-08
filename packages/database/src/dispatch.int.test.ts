@@ -131,45 +131,39 @@ describe('dispatch and booking invariants (enforced even if application code is 
       })
       .returning();
     await expectCode(
-      handle.db
-        .insert(bookings)
-        .values({
-          serviceRequestId: r.requestId,
-          mechanicId: second,
-          guestContactId: r.guestContactId,
-          kind: 'ROADSIDE',
-          startPin: '2222',
-        }),
+      handle.db.insert(bookings).values({
+        serviceRequestId: r.requestId,
+        mechanicId: second,
+        guestContactId: r.guestContactId,
+        kind: 'ROADSIDE',
+        startPin: '2222',
+      }),
       '23505',
     );
     await handle.db
       .update(bookings)
       .set({ status: 'CANCELLED_BY_MECHANIC' })
       .where(eq(bookings.id, b1!.id));
-    await handle.db
-      .insert(bookings)
-      .values({
-        serviceRequestId: r.requestId,
-        mechanicId: second,
-        guestContactId: r.guestContactId,
-        kind: 'ROADSIDE',
-        startPin: '2222',
-      });
+    await handle.db.insert(bookings).values({
+      serviceRequestId: r.requestId,
+      mechanicId: second,
+      guestContactId: r.guestContactId,
+      kind: 'ROADSIDE',
+      startPin: '2222',
+    });
   });
 
   it('rejects malformed PINs and requests owned by nobody', async () => {
     const r = await createTestRequest(handle.db);
     const m = await mechanic('pin');
     await expectCode(
-      handle.db
-        .insert(bookings)
-        .values({
-          serviceRequestId: r.requestId,
-          mechanicId: m,
-          guestContactId: r.guestContactId,
-          kind: 'ROADSIDE',
-          startPin: '12a4',
-        }),
+      handle.db.insert(bookings).values({
+        serviceRequestId: r.requestId,
+        mechanicId: m,
+        guestContactId: r.guestContactId,
+        kind: 'ROADSIDE',
+        startPin: '12a4',
+      }),
       '23514',
     );
     await expectCode(
