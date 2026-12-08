@@ -25,6 +25,21 @@ export const jobDefinitions = {
       deleteAfterSeconds: 60 * 60 * 24 * 7,
     },
   },
+  'dispatch.round': {
+    schema: z.object({
+      requestId: z.uuid(),
+      attempt: z.number().int().min(1),
+      afterRound: z.number().int().min(0),
+    }),
+    // A round is cheap to repeat (it re-checks state under a row lock), so retry quickly.
+    queue: {
+      retryLimit: 3,
+      retryDelay: 2,
+      expireInSeconds: 30,
+      retentionSeconds: 86400,
+      deleteAfterSeconds: 86400 * 3,
+    },
+  },
   'presence.sweep': {
     schema: z.object({}),
     queue: { retryLimit: 0, expireInSeconds: 60, retentionSeconds: 3600, deleteAfterSeconds: 3600 },
