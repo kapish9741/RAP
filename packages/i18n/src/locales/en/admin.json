@@ -44,6 +44,13 @@
     "title": "Online mechanics",
     "empty": "No mechanics online.",
     "updated": "Last fix {{time}}",
-    "flagged": "Flagged"
+    "flagged": "Flagged",
+    "alerts": {
+      "NO_MECHANIC_FOUND": "No mechanic found",
+      "PIN_LOCKED": "Start PIN locked",
+      "MECHANIC_SILENT": "Mechanic silent for 10+ min",
+      "MECHANIC_CANCELLED": "Mechanic cancelled a job",
+      "CUSTOMER_UNREACHABLE": "Customer unreachable"
+    }
   }
 }
