@@ -43,6 +43,13 @@
       "when": 1796563753979,
       "tag": "0005_dispatch_and_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796565200866,
+      "tag": "0006_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }
