@@ -20,7 +20,8 @@
     "infra:reset": "docker compose -f infrastructure/docker/compose.yml down -v",
     "test:integration": "turbo run test:integration --concurrency=1",
     "db:generate": "pnpm --filter @roadside/database db:generate",
-    "db:migrate": "pnpm --filter @roadside/database db:migrate"
+    "db:migrate": "pnpm --filter @roadside/database db:migrate",
+    "sim:start": "pnpm --filter @roadside/server sim:start"
   },
   "devDependencies": {
     "prettier": "3.10.2",

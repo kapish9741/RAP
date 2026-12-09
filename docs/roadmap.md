@@ -37,7 +37,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 - [x] **Phase 3 — Geospatial and presence** (booking trail sampling lands with bookings in Phase 4; basemap needs `infrastructure/maps/build-tiles.sh`)
 - [x] **Phase 4 — Dispatch and bookings** (UIs poll every 3–5 s until Phase 5 adds sockets and push)
 - [x] **Phase 5 — Realtime and push** (push needs VAPID keys: `pnpm --filter @roadside/server vapid:generate`)
-- [ ] **Phase 6 — Demo simulator**
+- [x] **Phase 6 — Demo simulator** (`pnpm sim:start -- --bots 8 --minutes 30 --customers-every 120`, or Admin → Simulator; routes follow real roads only when `ORS_API_KEY` is set)
 - [ ] **Phase 7 — Quotes, pricing and payments**
 - [ ] **Phase 8 — Admin dashboard**
 - [ ] **Phase 9 — Email**

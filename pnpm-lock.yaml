@@ -308,6 +308,9 @@ importers:
       '@roadside/notifications':
         specifier: workspace:*
         version: link:../../packages/notifications
+      '@roadside/simulator':
+        specifier: workspace:*
+        version: link:../../packages/simulator
       '@roadside/storage':
         specifier: workspace:*
         version: link:../../packages/storage
@@ -565,6 +568,40 @@ importers:
       '@types/web-push':
         specifier: 3.6.4
         version: 3.6.4
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0(jiti@2.7.0)
+      vite:
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/simulator:
+    dependencies:
+      '@roadside/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@roadside/database':
+        specifier: workspace:*
+        version: link:../database
+      '@roadside/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@roadside/geospatial':
+        specifier: workspace:*
+        version: link:../geospatial
+      better-auth:
+        specifier: 1.7.29
+        version: 1.7.29(@opentelemetry/api@1.10.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))
+    devDependencies:
+      '@roadside/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)

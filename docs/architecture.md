@@ -900,6 +900,14 @@ Uploads go **through the API**, not via presigned PUT URLs. The API streams the 
 
 ---
 
+## 13a. Demo simulator (Phase 6)
+
+- Bots are real users and mechanic profiles (`bot-N@sim.roadside.invalid`, `is_simulated = true`, approved) that act **only through the public API**, as the mechanic app does. Each run gets a fresh in-memory password.
+- **Loop:** poll offers, decide after a delay (accepting with probability *p*), drive the routed path at a set speed sending fixes, arrive, enter the PIN (looked up in the database, standing in for the customer), work or tow, complete.
+- **Demo customers** are created through the guest API, then marked `is_simulated`.
+- **Guards:** `assertSimulatorAllowed` refuses `APP_ENV=production`, env validation rejects `SIMULATOR_ENABLED=true` in production, and production dispatch never matches simulated mechanics (`allowSimulated`). Runs auto-stop after their duration (cost guard).
+- **Honest limits:** without an ORS key, "roads" are straight lines; bots poll rather than use sockets.
+
 ## 14. Dependencies needing approval
 
 These are not named in the stack but are needed. **Nothing is installed until you approve.**

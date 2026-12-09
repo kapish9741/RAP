@@ -2,7 +2,8 @@
   "nav": {
     "verification": "Verification",
     "audit": "Audit log",
-    "live": "Live map"
+    "live": "Live map",
+    "simulator": "Simulator"
   },
   "queue": {
     "title": "Mechanic verification",
@@ -52,5 +53,18 @@
       "MECHANIC_CANCELLED": "Mechanic cancelled a job",
       "CUSTOMER_UNREACHABLE": "Customer unreachable"
     }
+  },
+  "simulator": {
+    "title": "Demo simulator",
+    "unavailable": "The simulator is disabled in this environment.",
+    "bots": "Bot mechanics",
+    "minutes": "Run for (minutes)",
+    "customers": "Demo request every (seconds, 0 = none)",
+    "start": "Start",
+    "stop": "Stop",
+    "running": "Running until {{time}}",
+    "requests": "{{n}} demo requests created",
+    "jobs": "{{n}} jobs completed",
+    "note": "Bots are real records marked DEMO. They stop automatically."
   }
 }
