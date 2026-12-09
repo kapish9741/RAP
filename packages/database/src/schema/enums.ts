@@ -70,3 +70,40 @@ export const bookingStatus = pgEnum('booking_status', [
 export const actorType = pgEnum('actor_type', ['USER', 'GUEST', 'SYSTEM', 'ADMIN']);
 export const etaSource = pgEnum('eta_source', ['ROUTED', 'APPROX']);
 export const idempotencyStatus = pgEnum('idempotency_status', ['IN_PROGRESS', 'DONE']);
+export const quotationStatus = pgEnum('quotation_status', [
+  'SUBMITTED',
+  'APPROVED',
+  'REJECTED',
+  'EXPIRED',
+  'WITHDRAWN',
+]);
+export const quotationItemKind = pgEnum('quotation_item_kind', ['PART', 'LABOUR', 'OTHER']);
+export const rejectionOutcome = pgEnum('rejection_outcome', [
+  'VISIT_FEE_ONLY',
+  'CONVERT_TO_TOWING',
+]);
+export const billingMode = pgEnum('billing_mode', ['STANDARD', 'VISIT_FEE_ONLY']);
+export const paymentMethod = pgEnum('payment_method', ['CASH', 'UPI', 'ONLINE']);
+export const paymentStatus = pgEnum('payment_status', [
+  'PENDING',
+  'RECORDED_BY_MECHANIC',
+  'CONFIRMED_BY_CUSTOMER',
+  'SETTLED',
+  'DISPUTED',
+  'PROCESSING',
+  'SUCCEEDED',
+  'FAILED',
+  'REFUNDED',
+]);
+export const ledgerKind = pgEnum('ledger_kind', [
+  'COMMISSION_DUE',
+  'CANCELLATION_FEE_SHARE',
+  'SETTLEMENT',
+  'ADJUSTMENT',
+]);
+export const complaintStatus = pgEnum('complaint_status', [
+  'OPEN',
+  'IN_REVIEW',
+  'RESOLVED',
+  'REJECTED',
+]);
