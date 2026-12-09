@@ -21,6 +21,7 @@ import { pricingRules, serviceCategories } from './catalog.js';
 import { id, timestamps } from './columns.js';
 import {
   actorType,
+  billingMode,
   bookingKind,
   bookingStatus,
   etaSource,
@@ -205,6 +206,8 @@ export const bookings = pgTable(
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     cancelReason: text('cancel_reason'),
     cancellationFeePaise: bigint('cancellation_fee_paise', { mode: 'number' }).notNull().default(0),
+    /** VISIT_FEE_ONLY after the customer rejects a quote and ends the job (architecture §4.4). */
+    billingMode: billingMode('billing_mode').notNull().default('STANDARD'),
     /** Arrival or delivery confirmed while GPS was poor (soft guard, architecture §4.3). */
     geoUnverified: boolean('geo_unverified').notNull().default(false),
     isSimulated: boolean('is_simulated').notNull().default(false),

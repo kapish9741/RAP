@@ -114,5 +114,64 @@
       "demo": "Demo mechanic",
       "mechanicStale": "We've lost contact with your mechanic's phone. You can call them directly."
     }
+  },
+  "money": {
+    "quote": {
+      "title": "Extra work quoted",
+      "expires": "Answer by {{time}}",
+      "approve": "Approve {{amount}}",
+      "reject": "Decline",
+      "rejectTitle": "If you decline, what next?",
+      "visitFee": "End the job and pay only the visit fee ({{amount}})",
+      "towing": "End the job (visit fee {{amount}}) and request a tow",
+      "towingNext": "Request a tow from here",
+      "items": {
+        "PART": "Part",
+        "LABOUR": "Labour",
+        "OTHER": "Other"
+      }
+    },
+    "payment": {
+      "title": "Payment",
+      "due": "Amount due",
+      "recorded": "Your mechanic says you paid {{amount}} by {{method}}.",
+      "confirm": "Yes, I paid",
+      "dispute": "That's not right",
+      "disputeReason": "What's wrong?",
+      "settled": "Paid. Thank you!",
+      "disputed": "Under review by our team.",
+      "pending": "Pay the mechanic by cash or UPI. They will record it here.",
+      "auto": "Confirmed automatically after 24 hours.",
+      "lines": {
+        "BASE": "Service charge",
+        "NIGHT_SURCHARGE": "Night charge",
+        "TOWING_DISTANCE": "Towing distance",
+        "VISIT_FEE": "Visit fee",
+        "QUOTE": "Approved extra work"
+      }
+    },
+    "review": {
+      "title": "Rate your mechanic",
+      "comment": "Anything to add? (optional)",
+      "submit": "Submit review",
+      "thanks": "Thanks for your feedback."
+    },
+    "complaint": {
+      "link": "Report a problem",
+      "title": "Report a problem",
+      "category": "What happened?",
+      "description": "Tell us more",
+      "submit": "Send to support",
+      "sent": "Sent. Our team will get back to you.",
+      "categories": {
+        "OVERCHARGED": "Overcharged",
+        "NO_SHOW": "Mechanic didn't come",
+        "BEHAVIOUR": "Behaviour",
+        "QUALITY": "Poor work",
+        "PAYMENT": "Payment issue",
+        "SAFETY": "Safety concern",
+        "OTHER": "Other"
+      }
+    }
   }
 }

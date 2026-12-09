@@ -102,6 +102,8 @@ export const bookingMachine = defineMachine<BookingStatus, BookingEvent, Actor>(
   },
   { event: 'DELIVER', from: ['IN_TRANSIT_TO_GARAGE'], to: 'DELIVERED', actors: ['MECHANIC'] },
   { event: 'COMPLETE', from: ['IN_SERVICE', 'DELIVERED'], to: 'COMPLETED', actors: ['MECHANIC'] },
+  // The customer rejected a quote and chose to pay the visit fee and end (architecture §4.4).
+  { event: 'COMPLETE', from: ['IN_SERVICE'], to: 'COMPLETED', actors: ['SYSTEM'] },
   { event: 'CLOSE', from: ['COMPLETED'], to: 'CLOSED', actors: ['SYSTEM'] },
   {
     event: 'DISPUTE',

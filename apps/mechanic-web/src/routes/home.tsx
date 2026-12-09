@@ -12,6 +12,7 @@ import { api } from '../lib/config.js';
 import { useMe } from '../lib/me.js';
 import { useMechanicProfile } from '../lib/profile.js';
 import { DutyView } from './duty.js';
+import { EarningsView } from './earnings.js';
 import { OnboardingView } from './onboarding.js';
 
 function JoinCard() {
@@ -80,7 +81,7 @@ export function HomePage() {
 /** Verified mechanics land on duty, with their profile one tap away. */
 function ApprovedHome({ profile }: { profile: MechanicProfile }) {
   const { t } = useTranslation('mechanic');
-  const [tab, setTab] = useState<'duty' | 'profile'>('duty');
+  const [tab, setTab] = useState<'duty' | 'earnings' | 'profile'>('duty');
   return (
     <div className="grid gap-4">
       <div className="flex gap-2">
@@ -92,6 +93,13 @@ function ApprovedHome({ profile }: { profile: MechanicProfile }) {
           {t('duty.duty')}
         </Button>
         <Button
+          variant={tab === 'earnings' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setTab('earnings')}
+        >
+          {t('money.earnings')}
+        </Button>
+        <Button
           variant={tab === 'profile' ? 'default' : 'outline'}
           size="sm"
           onClick={() => setTab('profile')}
@@ -99,7 +107,13 @@ function ApprovedHome({ profile }: { profile: MechanicProfile }) {
           {t('duty.profile')}
         </Button>
       </div>
-      {tab === 'duty' ? <DutyView profile={profile} /> : <OnboardingView profile={profile} />}
+      {tab === 'duty' ? (
+        <DutyView profile={profile} />
+      ) : tab === 'earnings' ? (
+        <EarningsView />
+      ) : (
+        <OnboardingView profile={profile} />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { phoneE164Schema } from './common.js';
 import { vehicleTypeSchema } from './customers.js';
 import { latLngSchema } from './geo.js';
+import { paymentViewSchema, quoteViewSchema, reviewViewSchema } from './money.js';
 
 export const serviceCategorySchema = z.object({
   id: z.uuid(),
@@ -111,6 +112,9 @@ export const bookingCustomerViewSchema = z.object({
   eta: etaSchema.nullable(),
   cancellationFeePaise: z.number().int(),
   timeline: z.array(timelineEntrySchema),
+  quotes: z.array(quoteViewSchema),
+  payment: paymentViewSchema.nullable(),
+  review: reviewViewSchema.nullable(),
 });
 export type BookingCustomerView = z.infer<typeof bookingCustomerViewSchema>;
 
@@ -188,6 +192,8 @@ export const bookingMechanicViewSchema = z.object({
   allowedEvents: z.array(z.string()),
   timeline: z.array(timelineEntrySchema),
   isSimulated: z.boolean(),
+  quotes: z.array(quoteViewSchema),
+  payment: paymentViewSchema.nullable(),
 });
 export type BookingMechanicView = z.infer<typeof bookingMechanicViewSchema>;
 

@@ -18,6 +18,8 @@ import { asc, eq, schema, type Database } from '@roadside/database';
 import type { RoutingProvider } from '@roadside/geospatial';
 import type { Storage } from '@roadside/storage';
 
+import { paymentFor, quotesFor, reviewFor } from '../money/views.js';
+
 export interface BookingViewDeps {
   db: Database;
   redis: Redis;
@@ -85,6 +87,9 @@ export async function customerBookingView(
     eta,
     cancellationFeePaise: booking.cancellationFeePaise,
     timeline: await timeline(deps.db, booking.id),
+    quotes: await quotesFor(deps.db, booking.id),
+    payment: await paymentFor(deps.db, booking.id),
+    review: await reviewFor(deps.db, booking.id),
   };
 }
 
@@ -140,6 +145,8 @@ export async function mechanicBookingView(
     allowedEvents: allowed,
     timeline: await timeline(deps.db, booking.id),
     isSimulated: booking.isSimulated,
+    quotes: await quotesFor(deps.db, booking.id),
+    payment: await paymentFor(deps.db, booking.id),
   };
 }
 

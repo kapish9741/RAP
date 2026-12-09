@@ -17,6 +17,8 @@ const policy: Record<PushKind, { ttlSeconds: number; urgency: 'normal' | 'high' 
   MECHANIC_ARRIVED: { ttlSeconds: 600, urgency: 'high' },
   BOOKING_COMPLETED: { ttlSeconds: 3600, urgency: 'normal' },
   MECHANIC_STALE: { ttlSeconds: 600, urgency: 'normal' },
+  QUOTE_RECEIVED: { ttlSeconds: 900, urgency: 'high' },
+  PAYMENT_RECORDED: { ttlSeconds: 86400, urgency: 'normal' },
 };
 
 export async function subscribe(

@@ -16,6 +16,7 @@ import { and, desc, eq, inArray, schema, sql, type Database } from '@roadside/da
 import { AppError } from '../../errors.js';
 import { rooms } from '../../infra/publisher.js';
 import type { OfferDeps } from '../dispatch/offers.js';
+import { openPayment } from '../money/payments.js';
 import { enqueuePush } from '../push/push.js';
 import { loadDispatchSettings } from '../settings/settings.js';
 import { SYSTEM, recordBookingEvent, recordRequestEvent } from '../shared/events.js';
@@ -88,6 +89,10 @@ export async function bookingViewFor(
     : { relation: l.relation, view: await mechanicBookingView(deps, l.booking, l.request) };
 }
 
+/**
+ * The mechanic's current job: an active booking, or else a completed one whose payment they still
+ * have to record (so the app can show the payment form right after completion).
+ */
 export async function activeBookingForMechanic(
   deps: BookingDeps,
   userId: string,
@@ -108,7 +113,26 @@ export async function activeBookingForMechanic(
     )
     .orderBy(desc(schema.bookings.createdAt))
     .limit(1);
-  return row ? mechanicBookingView(deps, row.booking, row.request) : null;
+  if (row) return mechanicBookingView(deps, row.booking, row.request);
+  const [unpaid] = await deps.db
+    .select({ booking: schema.bookings, request: schema.serviceRequests })
+    .from(schema.bookings)
+    .innerJoin(schema.mechanicProfiles, eq(schema.mechanicProfiles.id, schema.bookings.mechanicId))
+    .innerJoin(
+      schema.serviceRequests,
+      eq(schema.serviceRequests.id, schema.bookings.serviceRequestId),
+    )
+    .innerJoin(schema.payments, eq(schema.payments.bookingId, schema.bookings.id))
+    .where(
+      and(
+        eq(schema.mechanicProfiles.userId, userId),
+        eq(schema.bookings.status, 'COMPLETED'),
+        eq(schema.payments.status, 'PENDING'),
+      ),
+    )
+    .orderBy(desc(schema.bookings.createdAt))
+    .limit(1);
+  return unpaid ? mechanicBookingView(deps, unpaid.booking, unpaid.request) : null;
 }
 
 const timestampFor: Partial<Record<BookingStatus, keyof BookingRow>> = {
@@ -214,6 +238,23 @@ export async function mechanicTransition(
     const check = arrivalCheck(fix, target ?? l.request.pickupLocation);
     if (check.geoUnverified) extra.geoUnverified = true;
   }
+  if (event === 'COMPLETE') {
+    const [open] = await deps.db
+      .select({ id: schema.quotations.id })
+      .from(schema.quotations)
+      .where(
+        and(
+          eq(schema.quotations.bookingId, l.booking.id),
+          eq(schema.quotations.status, 'SUBMITTED'),
+          sql`${schema.quotations.expiresAt} > now()`,
+        ),
+      );
+    if (open)
+      throw new AppError(
+        'STATE_CONFLICT',
+        'Wait for the customer to answer your quote (or withdraw it)',
+      );
+  }
   if (event === 'MARK_UNREACHABLE' && !canMarkUnreachable(l.booking.arrivedAt, new Date())) {
     throw new AppError(
       'STATE_CONFLICT',
@@ -224,6 +265,7 @@ export async function mechanicTransition(
   const updated = await deps.db.transaction(async (tx) => {
     const row = await applyTransition(tx, l, to, principal, extra);
     if (to === 'COMPLETED' || to === 'CUSTOMER_UNREACHABLE') await finishRequest(tx, l.request.id);
+    if (to === 'COMPLETED') await openPayment(tx, row, l.request, principal);
     if (to === 'EN_ROUTE') {
       // Watches for the mechanic going silent mid-job (architecture §13.2).
       await deps.jobs.enqueue(
