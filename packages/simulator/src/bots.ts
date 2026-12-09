@@ -68,25 +68,21 @@ export async function ensureBots(db: Database, count: number): Promise<BotAccoun
       const [existing] = await tx.select().from(schema.users).where(eq(schema.users.email, email));
       const userId = existing?.id ?? newId();
       if (!existing) {
-        await tx
-          .insert(schema.users)
-          .values({
-            id: userId,
-            name,
-            email,
-            emailVerified: true,
-            role: 'MECHANIC',
-            isSimulated: true,
-          });
-        await tx
-          .insert(schema.accounts)
-          .values({
-            id: newId(),
-            userId,
-            accountId: userId,
-            providerId: 'credential',
-            password: hash,
-          });
+        await tx.insert(schema.users).values({
+          id: userId,
+          name,
+          email,
+          emailVerified: true,
+          role: 'MECHANIC',
+          isSimulated: true,
+        });
+        await tx.insert(schema.accounts).values({
+          id: newId(),
+          userId,
+          accountId: userId,
+          providerId: 'credential',
+          password: hash,
+        });
       } else {
         await tx
           .update(schema.accounts)
