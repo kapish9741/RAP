@@ -50,6 +50,8 @@ export const jobDefinitions = {
         'MECHANIC_ARRIVED',
         'BOOKING_COMPLETED',
         'MECHANIC_STALE',
+        'QUOTE_RECEIVED',
+        'PAYMENT_RECORDED',
       ]),
       url: z.string().startsWith('/'),
       topic: z.string().max(32).nullable(),
@@ -71,6 +73,26 @@ export const jobDefinitions = {
       expireInSeconds: 30,
       retentionSeconds: 86400,
       deleteAfterSeconds: 86400 * 2,
+    },
+  },
+  'quote.expire': {
+    schema: z.object({ quoteId: z.uuid() }),
+    queue: {
+      retryLimit: 3,
+      retryDelay: 10,
+      expireInSeconds: 30,
+      retentionSeconds: 86400,
+      deleteAfterSeconds: 86400 * 2,
+    },
+  },
+  'payment.autoconfirm': {
+    schema: z.object({ paymentId: z.uuid() }),
+    queue: {
+      retryLimit: 3,
+      retryDelay: 60,
+      expireInSeconds: 60,
+      retentionSeconds: 86400 * 7,
+      deleteAfterSeconds: 86400 * 7,
     },
   },
   'presence.sweep': {

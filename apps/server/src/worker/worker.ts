@@ -3,6 +3,8 @@ import { dispatchDeps } from '../modules/dispatch/deps.js';
 import { runBookingWatchdog } from '../modules/bookings/watchdog.js';
 import { runDispatchRound } from '../modules/dispatch/round.js';
 import { deliverPush } from '../modules/push/push.js';
+import { autoConfirmPayment } from '../modules/money/payments.js';
+import { expireQuote } from '../modules/money/quotes.js';
 import { deleteOldLocations, sweepStalePresence } from '../modules/presence/presence.js';
 import type { JobData } from '../infra/jobs.js';
 import { emailSendHandler } from './handlers/email-send.js';
@@ -39,6 +41,21 @@ export async function startWorker(ctx: AppContext): Promise<void> {
     { pollingIntervalSeconds: 5 },
     async (jobs) => {
       for (const job of jobs) await runBookingWatchdog(deps, job.data.bookingId);
+    },
+  );
+
+  await boss.work<JobData<'quote.expire'>>(
+    'quote.expire',
+    { pollingIntervalSeconds: 5 },
+    async (jobs) => {
+      for (const job of jobs) await expireQuote(ctx.db.db, job.data.quoteId);
+    },
+  );
+  await boss.work<JobData<'payment.autoconfirm'>>(
+    'payment.autoconfirm',
+    { pollingIntervalSeconds: 30 },
+    async (jobs) => {
+      for (const job of jobs) await autoConfirmPayment({ db: ctx.db.db }, job.data.paymentId);
     },
   );
 

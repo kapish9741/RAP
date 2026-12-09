@@ -25,6 +25,7 @@ import { customerRoutes } from './routes/customer.routes.js';
 import { dispatchRoutes } from './routes/dispatch.routes.js';
 import { mechanicRoutes } from './routes/mechanic.routes.js';
 import { meRoutes } from './routes/me.routes.js';
+import { moneyRoutes } from './routes/money.routes.js';
 import { presenceRoutes } from './routes/presence.routes.js';
 import { pushRoutes } from './routes/push.routes.js';
 import { simulatorRoutes } from './routes/simulator.routes.js';
@@ -101,5 +102,6 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   dispatchRoutes(app, ctx);
   pushRoutes(app, ctx);
   simulatorRoutes(app, ctx);
+  moneyRoutes(app, ctx);
   return app;
 }
