@@ -10,3 +10,4 @@ export * from './presence.js';
 export * from './dispatch.js';
 export * from './realtime.js';
 export * from './money.js';
+export * from './admin.js';
