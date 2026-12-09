@@ -3,7 +3,12 @@
     "verification": "Verification",
     "audit": "Audit log",
     "live": "Live map",
-    "simulator": "Simulator"
+    "simulator": "Simulator",
+    "overview": "Overview",
+    "bookings": "Bookings",
+    "requests": "Needs help",
+    "complaints": "Complaints",
+    "pricing": "Pricing"
   },
   "queue": {
     "title": "Mechanic verification",
@@ -66,5 +71,70 @@
     "requests": "{{n}} demo requests created",
     "jobs": "{{n}} jobs completed",
     "note": "Bots are real records marked DEMO. They stop automatically."
+  },
+  "overview": {
+    "title": "Overview",
+    "online": "Mechanics online",
+    "searching": "Searching now",
+    "active": "Active jobs",
+    "verifications": "Awaiting verification",
+    "complaints": "Open complaints",
+    "disputes": "Payment disputes",
+    "week": "Last 7 days",
+    "requests": "Requests",
+    "completed": "Completed",
+    "noMechanic": "No mechanic",
+    "median": "Median time to assign",
+    "noMechanicRate": "No-mechanic rate (30 d)",
+    "acceptance": "Offer acceptance (30 d)",
+    "revenue": "Settled job value",
+    "demo": "Include demo data"
+  },
+  "bookings": {
+    "title": "Bookings",
+    "empty": "No bookings yet.",
+    "timeline": "Timeline",
+    "cancel": "Cancel booking",
+    "reason": "Reason",
+    "redispatch": "Search for another mechanic",
+    "more": "Load more"
+  },
+  "requests": {
+    "title": "Requests needing help",
+    "empty": "Nothing needs attention.",
+    "assign": "Assign",
+    "pick": "Choose a mechanic",
+    "reason": "Note (who you spoke to)",
+    "online": "online",
+    "offline": "offline"
+  },
+  "complaints": {
+    "title": "Complaints",
+    "empty": "No complaints.",
+    "review": "Mark in review",
+    "resolve": "Resolve",
+    "reject": "Reject",
+    "resolution": "Resolution note"
+  },
+  "pricing": {
+    "title": "Pricing",
+    "note": "Changes create a new price version; past bookings keep their original price.",
+    "base": "Base ₹",
+    "visit": "Visit ₹",
+    "perKm": "Per km ₹",
+    "includedKm": "Incl. km",
+    "night": "Night %",
+    "cancel": "Cancel ₹",
+    "grace": "Grace s",
+    "commission": "Commission %",
+    "save": "Save new version"
+  },
+  "ledger": {
+    "title": "Ledger",
+    "balance": "Balance (mechanic owes)",
+    "settle": "Record payment from mechanic",
+    "amount": "Amount ₹",
+    "memo": "Note",
+    "save": "Save"
   }
 }

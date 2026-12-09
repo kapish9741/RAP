@@ -14,6 +14,7 @@ import { Alert, Badge, Button, DemoBadge, Field, Section, Textarea, json } from 
 
 import { api } from '../lib/config.js';
 import { RequireAdmin } from '../lib/require-admin.js';
+import { MechanicLedger } from './mechanic-ledger.js';
 
 const statuses = ['SUBMITTED', 'APPROVED', 'REJECTED', 'SUSPENDED', 'DRAFT'] as const;
 
@@ -184,6 +185,10 @@ function Detail() {
           ))}
         </div>
       </Section>
+
+      {m.verificationStatus === 'APPROVED' || m.verificationStatus === 'SUSPENDED' ? (
+        <MechanicLedger mechanicId={m.id} />
+      ) : null}
 
       <Section title={t('detail.history')}>
         <ul className="grid gap-1 text-sm">

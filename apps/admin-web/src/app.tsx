@@ -11,6 +11,11 @@ const verification = () => import('./routes/verification.js');
 const audit = () => import('./routes/audit.js');
 const live = () => import('./routes/live.js');
 const simulator = () => import('./routes/simulator.js');
+const overview = () => import('./routes/overview.js');
+const bookings = () => import('./routes/bookings.js');
+const requests = () => import('./routes/requests.js');
+const complaints = () => import('./routes/complaints.js');
+const pricing = () => import('./routes/pricing.js');
 
 function Layout() {
   const { t } = useTranslation('admin');
@@ -25,9 +30,14 @@ function Layout() {
     <AppShell
       title="Roadside · Admin"
       actions={
-        <nav className="hidden items-center gap-1 sm:flex">
+        <nav className="flex max-w-[55vw] items-center gap-1 overflow-x-auto lg:max-w-none">
+          {link('/overview', t('nav.overview'))}
           {link('/live', t('nav.live'))}
+          {link('/requests', t('nav.requests'))}
+          {link('/bookings', t('nav.bookings'))}
           {link('/verification', t('nav.verification'))}
+          {link('/complaints', t('nav.complaints'))}
+          {link('/pricing', t('nav.pricing'))}
           {link('/audit', t('nav.audit'))}
           {link('/simulator', t('nav.simulator'))}
         </nav>
@@ -42,7 +52,19 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Navigate to="/verification" replace /> },
+      { path: '/', element: <Navigate to="/overview" replace /> },
+      { path: '/overview', lazy: async () => ({ Component: (await overview()).OverviewPage }) },
+      { path: '/bookings', lazy: async () => ({ Component: (await bookings()).BookingsPage }) },
+      {
+        path: '/bookings/:id',
+        lazy: async () => ({ Component: (await bookings()).BookingDetailPage }),
+      },
+      { path: '/requests', lazy: async () => ({ Component: (await requests()).RequestsPage }) },
+      {
+        path: '/complaints',
+        lazy: async () => ({ Component: (await complaints()).ComplaintsPage }),
+      },
+      { path: '/pricing', lazy: async () => ({ Component: (await pricing()).PricingPage }) },
       {
         path: '/verification',
         lazy: async () => ({ Component: (await verification()).QueuePage }),
