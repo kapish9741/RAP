@@ -20,6 +20,7 @@ import {
 
 import { api } from '../lib/config.js';
 import { idempotencyHeader } from '../lib/idempotency.js';
+import { JobMoney } from './job-money.js';
 
 function navigateUrl(p: { lat: number; lng: number }) {
   return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
@@ -172,6 +173,8 @@ export function JobPanel({ booking }: { booking: BookingMechanicView }) {
           <p className="text-xs text-muted-foreground">{t('job.unreachableHint')}</p>
         ) : null}
       </div>
+
+      <JobMoney booking={booking} />
 
       {beforeService ? (
         <Section title={t('job.cancel')}>
