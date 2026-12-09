@@ -122,6 +122,7 @@ export class Bot {
         );
         if (active.body?.booking) {
           await this.doJob(active.body.booking);
+          await this.sleep(0.2); // always yield, so stop() is honoured even on a fast path
           continue;
         }
         const offers = await api.get<OfferView[]>('/v1/mechanic/offers');
@@ -231,8 +232,15 @@ export class Bot {
       await this.sleep(this.between(this.deps.behaviour.serviceS));
     }
     if (booking?.status === 'IN_SERVICE' || booking?.status === 'DELIVERED') {
-      const done = await this.transition(id, 'COMPLETE');
-      if (done) this.jobsCompleted += 1;
+      booking = await this.transition(id, 'COMPLETE');
+      if (booking) this.jobsCompleted += 1;
+    }
+    // Like a real mechanic: take cash for the billed amount and record it.
+    if (booking?.status === 'COMPLETED' && booking.payment?.status === 'PENDING') {
+      await this.deps.api.post(`/v1/bookings/${id}/payment/record`, {
+        method: 'CASH',
+        amountPaise: booking.payment.amountPaise,
+      });
     }
   }
 }
