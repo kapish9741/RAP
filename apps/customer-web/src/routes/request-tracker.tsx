@@ -25,6 +25,7 @@ import {
 import { api, apiUrl } from '../lib/config.js';
 import { mapAssetsUrl, tilesUrl } from '../lib/map-config.js';
 import { clearTracked, guestHeaders, loadTracked, newIdempotencyKey } from '../lib/session.js';
+import { BookingMoney } from './booking-money.js';
 
 const MapView = lazy(() => import('@roadside/ui/map'));
 const BEFORE_SERVICE = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED'];
@@ -317,6 +318,8 @@ export function RequestTrackerPage() {
           ))}
         </ol>
       </Section>
+
+      <BookingMoney booking={b} requestId={id} estimate={r.estimate} onChange={refresh} />
 
       {cancellable ? (
         <Section title={t('request.track.cancel')}>
