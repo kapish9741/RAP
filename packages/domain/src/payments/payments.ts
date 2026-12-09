@@ -57,7 +57,11 @@ export interface BillLine {
  * approved earlier (that work was done).
  */
 export function finalBill(input: {
-  estimateLines: ReadonlyArray<{ code: string; amountPaise: number; quantity?: number }>;
+  estimateLines: ReadonlyArray<{
+    code: string;
+    amountPaise: number;
+    quantity?: number | undefined;
+  }>;
   visitFeePaise: number;
   visitFeeOnly: boolean;
   approvedQuotes: ReadonlyArray<{ id: string; totalPaise: number; note?: string | null }>;
