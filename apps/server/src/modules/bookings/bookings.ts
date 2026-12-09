@@ -89,6 +89,10 @@ export async function bookingViewFor(
     : { relation: l.relation, view: await mechanicBookingView(deps, l.booking, l.request) };
 }
 
+/**
+ * The mechanic's current job: an active booking, or else a completed one whose payment they still
+ * have to record (so the app can show the payment form right after completion).
+ */
 export async function activeBookingForMechanic(
   deps: BookingDeps,
   userId: string,
@@ -109,7 +113,26 @@ export async function activeBookingForMechanic(
     )
     .orderBy(desc(schema.bookings.createdAt))
     .limit(1);
-  return row ? mechanicBookingView(deps, row.booking, row.request) : null;
+  if (row) return mechanicBookingView(deps, row.booking, row.request);
+  const [unpaid] = await deps.db
+    .select({ booking: schema.bookings, request: schema.serviceRequests })
+    .from(schema.bookings)
+    .innerJoin(schema.mechanicProfiles, eq(schema.mechanicProfiles.id, schema.bookings.mechanicId))
+    .innerJoin(
+      schema.serviceRequests,
+      eq(schema.serviceRequests.id, schema.bookings.serviceRequestId),
+    )
+    .innerJoin(schema.payments, eq(schema.payments.bookingId, schema.bookings.id))
+    .where(
+      and(
+        eq(schema.mechanicProfiles.userId, userId),
+        eq(schema.bookings.status, 'COMPLETED'),
+        eq(schema.payments.status, 'PENDING'),
+      ),
+    )
+    .orderBy(desc(schema.bookings.createdAt))
+    .limit(1);
+  return unpaid ? mechanicBookingView(deps, unpaid.booking, unpaid.request) : null;
 }
 
 const timestampFor: Partial<Record<BookingStatus, keyof BookingRow>> = {
