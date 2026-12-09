@@ -308,6 +308,9 @@ importers:
       '@roadside/notifications':
         specifier: workspace:*
         version: link:../../packages/notifications
+      '@roadside/simulator':
+        specifier: workspace:*
+        version: link:../../packages/simulator
       '@roadside/storage':
         specifier: workspace:*
         version: link:../../packages/storage

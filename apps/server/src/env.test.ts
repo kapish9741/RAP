@@ -68,3 +68,15 @@ describe('loadEnv', () => {
     }
   });
 });
+
+describe('simulator flag', () => {
+  it('cannot be enabled in production', () => {
+    let error: unknown;
+    try {
+      loadEnv({ ...local, APP_ENV: 'production', SIMULATOR_ENABLED: 'true' });
+    } catch (e) {
+      error = e;
+    }
+    expect((error as EnvValidationError).issues.join('\n')).toContain('SIMULATOR_ENABLED');
+  });
+});

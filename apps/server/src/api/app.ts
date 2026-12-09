@@ -27,6 +27,7 @@ import { mechanicRoutes } from './routes/mechanic.routes.js';
 import { meRoutes } from './routes/me.routes.js';
 import { presenceRoutes } from './routes/presence.routes.js';
 import { pushRoutes } from './routes/push.routes.js';
+import { simulatorRoutes } from './routes/simulator.routes.js';
 import { forceOffline } from '../modules/presence/presence.js';
 
 export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
@@ -99,5 +100,6 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   presenceRoutes(app, ctx);
   dispatchRoutes(app, ctx);
   pushRoutes(app, ctx);
+  simulatorRoutes(app, ctx);
   return app;
 }

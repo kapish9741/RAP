@@ -3,6 +3,7 @@ import { buildApiApp } from '../api/app.js';
 import { installGracefulShutdown } from '../lifecycle.js';
 import { attachRealtime } from '../realtime/server.js';
 import { startWorker } from '../worker/worker.js';
+import { shutdownSimulator } from '../modules/simulator/control.js';
 import { bootstrap } from './bootstrap.js';
 
 const ctx = await bootstrap({ superviseJobs: true });
@@ -16,6 +17,7 @@ installGracefulShutdown(ctx.logger, [
   async () => {
     ctx.draining = true;
   },
+  () => shutdownSimulator(),
   () => realtime.close(),
   () => app.close(),
   () => ctx.close(),

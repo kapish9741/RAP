@@ -73,12 +73,22 @@ export const serverEnvSchema = z
       .regex(/^(mailto:|https:\/\/)/)
       .optional(),
 
+    /** Allows admins to run the demo simulator (never in production, architecture §13). */
+    SIMULATOR_ENABLED: z.stringbool().default(false),
+
     /** Requests per minute per client IP on /v1/auth/* (sign-in, sign-up, resets). */
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(20),
 
     ENABLE_SWAGGER: z.stringbool().optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.APP_ENV === 'production' && env.SIMULATOR_ENABLED) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SIMULATOR_ENABLED'],
+        message: 'must be false in production',
+      });
+    }
     const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
     if (!deployed) return;
     for (const key of ['ORIGIN_AUTH_SECRET', 'CLIENT_IP_HEADER', 'COOKIE_DOMAIN'] as const) {
