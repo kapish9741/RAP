@@ -117,5 +117,39 @@
     "cancelReason": "Why are you cancelling?",
     "unreachableHint": "Available 10 minutes after arriving, if you can't reach the customer.",
     "price": "Estimated price"
+  },
+  "money": {
+    "quoteTitle": "Quote extra work",
+    "addItem": "Add line",
+    "description": "Description",
+    "qty": "Qty",
+    "price": "Price (₹)",
+    "send": "Send quote ({{amount}})",
+    "waiting": "Waiting for the customer to answer.",
+    "withdraw": "Withdraw",
+    "statuses": {
+      "SUBMITTED": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Declined",
+      "EXPIRED": "Expired",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "recordTitle": "Record payment",
+    "method": "How was it paid?",
+    "cash": "Cash",
+    "upi": "UPI",
+    "amount": "Amount received (₹)",
+    "upiRef": "UPI reference (optional)",
+    "record": "Record payment",
+    "recorded": "Recorded. Waiting for the customer to confirm.",
+    "settled": "Payment confirmed.",
+    "disputed": "The customer disputed this payment. Support will contact you.",
+    "earnings": "Earnings",
+    "jobs": "{{n}} paid jobs",
+    "total": "Total earned",
+    "last30": "Last 30 days",
+    "owed": "You owe the platform",
+    "credit": "Platform owes you",
+    "ledger": "Ledger"
   }
 }
