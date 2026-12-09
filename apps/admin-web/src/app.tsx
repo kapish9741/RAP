@@ -10,6 +10,7 @@ const auth = () => import('./routes/auth.js');
 const verification = () => import('./routes/verification.js');
 const audit = () => import('./routes/audit.js');
 const live = () => import('./routes/live.js');
+const simulator = () => import('./routes/simulator.js');
 
 function Layout() {
   const { t } = useTranslation('admin');
@@ -28,6 +29,7 @@ function Layout() {
           {link('/live', t('nav.live'))}
           {link('/verification', t('nav.verification'))}
           {link('/audit', t('nav.audit'))}
+          {link('/simulator', t('nav.simulator'))}
         </nav>
       }
     >
@@ -51,6 +53,7 @@ const router = createBrowserRouter([
       },
       { path: '/audit', lazy: async () => ({ Component: (await audit()).AuditPage }) },
       { path: '/live', lazy: async () => ({ Component: (await live()).LivePage }) },
+      { path: '/simulator', lazy: async () => ({ Component: (await simulator()).SimulatorPage }) },
       { path: '/sign-in', lazy: async () => ({ Component: (await auth()).SignInPage }) },
       {
         path: '/forgot-password',
