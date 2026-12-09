@@ -21,6 +21,7 @@ import { registerSecurity } from './plugins/security.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { adminMechanicRoutes } from './routes/admin-mechanics.routes.js';
+import { adminOpsRoutes } from './routes/admin-ops.routes.js';
 import { customerRoutes } from './routes/customer.routes.js';
 import { dispatchRoutes } from './routes/dispatch.routes.js';
 import { mechanicRoutes } from './routes/mechanic.routes.js';
@@ -103,5 +104,6 @@ export async function buildApiApp(ctx: AppContext): Promise<FastifyInstance> {
   pushRoutes(app, ctx);
   simulatorRoutes(app, ctx);
   moneyRoutes(app, ctx);
+  adminOpsRoutes(app, ctx);
   return app;
 }
