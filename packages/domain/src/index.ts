@@ -8,3 +8,5 @@ export * from './dispatch/machines.js';
 export * from './dispatch/ranking.js';
 export * from './dispatch/settings.js';
 export * from './pricing/estimate.js';
+export * from './payments/payments.js';
+export * from './payments/quotes.js';
