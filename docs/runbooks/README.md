@@ -1,6 +1,6 @@
 # Runbooks
 
-These are written and tested in Phase 10 (and the deploy and restore runbooks in Phase 11). Each runbook follows the same layout: **symptoms → impact → immediate actions → recovery → follow-up**.
+All runbooks below are written. Each follows the same layout: **symptoms → impact → immediate actions → recovery → follow-up**.
 
 | Runbook | Scenario | Phase |
 |---|---|---|
