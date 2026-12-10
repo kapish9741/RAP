@@ -31,3 +31,7 @@ load-tests/results/
 
 # Bruno local secrets
 bruno/**/.env
+
+# Playwright
+/test-results/
+/playwright-report/
