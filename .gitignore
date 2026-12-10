@@ -28,3 +28,6 @@ load-tests/results/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Bruno local secrets
+bruno/**/.env

@@ -1,0 +1,23 @@
+meta {
+  name: Price estimate
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/pricing/estimate
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "categoryCode": "TYRE",
+    "vehicleType": "BIKE",
+    "pickup": {
+      "lat": 28.9931,
+      "lng": 77.0151,
+      "accuracyM": 15
+    }
+  }
+}

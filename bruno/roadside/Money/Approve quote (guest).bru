@@ -1,0 +1,21 @@
+meta {
+  name: Approve quote (guest)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/quotes/{{quoteId}}/respond
+  body: json
+  auth: none
+}
+
+headers {
+  authorization: Bearer {{guestToken}}
+}
+
+body:json {
+  {
+    "decision": "APPROVE"
+  }
+}

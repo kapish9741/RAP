@@ -1,0 +1,24 @@
+meta {
+  name: Accept offer
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/v1/offers/{{offerId}}/accept
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{mechanicOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {}
+}
+
+script:post-response {
+  bru.setVar('bookingId', res.body.id);
+}

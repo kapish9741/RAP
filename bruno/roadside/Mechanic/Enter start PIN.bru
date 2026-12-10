@@ -1,0 +1,22 @@
+meta {
+  name: Enter start PIN
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/v1/bookings/{{bookingId}}/pin
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{mechanicOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {
+    "pin": "0000"
+  }
+}

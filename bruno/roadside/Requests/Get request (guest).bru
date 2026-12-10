@@ -1,0 +1,15 @@
+meta {
+  name: Get request (guest)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/service-requests/{{requestId}}
+  body: none
+  auth: none
+}
+
+headers {
+  authorization: Bearer {{guestToken}}
+}

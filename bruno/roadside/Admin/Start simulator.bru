@@ -1,0 +1,24 @@
+meta {
+  name: Start simulator
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/v1/admin/simulator/start
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{adminOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {
+    "bots": 6,
+    "durationMinutes": 30,
+    "customersEverySeconds": 120
+  }
+}

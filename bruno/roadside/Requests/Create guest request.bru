@@ -1,0 +1,35 @@
+meta {
+  name: Create guest request
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/service-requests
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "categoryCode": "TYRE",
+    "vehicleType": "BIKE",
+    "pickup": {
+      "lat": 28.9931,
+      "lng": 77.0151,
+      "accuracyM": 15
+    },
+    "landmark": "Near the clock tower",
+    "contact": {
+      "name": "Ravi",
+      "phoneE164": "+919812345678"
+    },
+    "consentVersion": "2026-12",
+    "acceptedTotalPaise": 15000
+  }
+}
+
+script:post-response {
+  bru.setVar('requestId', res.body.request.id);
+  if (res.body.guestToken) bru.setEnvVar('guestToken', res.body.guestToken);
+}

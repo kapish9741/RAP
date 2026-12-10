@@ -1,0 +1,25 @@
+meta {
+  name: Sign up
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/sign-up/email
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{customerOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {
+    "name": "Asha",
+    "email": "{{email}}",
+    "password": "{{password}}",
+    "callbackURL": "{{customerOrigin}}/account"
+  }
+}

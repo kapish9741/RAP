@@ -1,0 +1,21 @@
+meta {
+  name: Cancel request (guest)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/service-requests/{{requestId}}/cancel
+  body: json
+  auth: none
+}
+
+headers {
+  authorization: Bearer {{guestToken}}
+}
+
+body:json {
+  {
+    "reason": "Fixed it myself"
+  }
+}
