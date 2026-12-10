@@ -9,3 +9,4 @@ export * from './catalog.js';
 export * from './dispatch.js';
 export * from './push.js';
 export * from './money.js';
+export * from './notifications.js';
