@@ -40,7 +40,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 - [x] **Phase 6 — Demo simulator** (`pnpm sim:start -- --bots 8 --minutes 30 --customers-every 120`, or Admin → Simulator; routes follow real roads only when `ORS_API_KEY` is set)
 - [x] **Phase 7 — Quotes, pricing and payments** (towing conversion ends the job with the visit fee and offers a new tow request; same-mechanic tow conversion is deferred)
 - [x] **Phase 8 — Admin dashboard**
-- [ ] **Phase 9 — Email**
+- [x] **Phase 9 — Email** (guests have no email address: they get push and the tracker instead)
 - [ ] **Phase 10 — Hardening**
 - [ ] **Phase 11 — Deployment**
 
