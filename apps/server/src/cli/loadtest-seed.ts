@@ -8,7 +8,11 @@ import { hashPassword } from 'better-auth/crypto';
 import { createDb, eq, inArray, newId, schema, seedCatalog } from '@roadside/database';
 import { SONIPAT_LANDMARKS, jitter } from '@roadside/simulator';
 
-const { values } = parseArgs({ options: { count: { type: 'string', default: '20' } } });
+const { values } = parseArgs({
+  // pnpm forwards a literal `--` before script arguments.
+  args: process.argv.slice(2).filter((a) => a !== '--'),
+  options: { count: { type: 'string', default: '20' } },
+});
 if (process.env.APP_ENV === 'production') {
   process.stderr.write('Refusing to seed load-test accounts in production.\n');
   process.exit(1);
@@ -43,25 +47,21 @@ try {
     if (existing) continue;
     const userId = newId();
     await db.transaction(async (tx) => {
-      await tx
-        .insert(schema.users)
-        .values({
-          id: userId,
-          name: `Load ${i}`,
-          email,
-          emailVerified: true,
-          role: 'MECHANIC',
-          isSimulated: true,
-        });
-      await tx
-        .insert(schema.accounts)
-        .values({
-          id: newId(),
-          userId,
-          accountId: userId,
-          providerId: 'credential',
-          password: hash,
-        });
+      await tx.insert(schema.users).values({
+        id: userId,
+        name: `Load ${i}`,
+        email,
+        emailVerified: true,
+        role: 'MECHANIC',
+        isSimulated: true,
+      });
+      await tx.insert(schema.accounts).values({
+        id: newId(),
+        userId,
+        accountId: userId,
+        providerId: 'credential',
+        password: hash,
+      });
       const [m] = await tx
         .insert(schema.mechanicProfiles)
         .values({
