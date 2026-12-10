@@ -9,6 +9,7 @@ export default defineConfig({
     realtime: 'src/entry/realtime.ts',
     worker: 'src/entry/worker.ts',
     'admin-create': 'src/cli/admin-create.ts',
+    migrate: 'src/cli/migrate.ts',
   },
   format: 'esm',
   platform: 'node',
