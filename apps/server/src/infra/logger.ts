@@ -17,7 +17,8 @@ export const redactPaths = [
 ];
 
 export function loggerOptions(env: Pick<ServerEnv, 'APP_ENV' | 'LOG_LEVEL'>): LoggerOptions {
-  const pretty = env.APP_ENV === 'local';
+  // pino-pretty is a dev dependency: never in the production image, even when run with APP_ENV=local.
+  const pretty = env.APP_ENV === 'local' && process.env.NODE_ENV !== 'production';
   return {
     level: env.LOG_LEVEL,
     redact: { paths: redactPaths, censor: '[redacted]' },
