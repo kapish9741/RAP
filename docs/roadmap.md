@@ -42,7 +42,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 - [x] **Phase 8 — Admin dashboard**
 - [x] **Phase 9 — Email** (guests have no email address: they get push and the tracker instead)
 - [x] **Phase 10 — Hardening** (golden path covers guest request → acceptance; k6 has local numbers only, staging runs pending; the Bruno collection hasn't been run through the Bruno CLI)
-- [ ] **Phase 11 — Deployment**
+- [x] **Phase 11 — Deployment files** (image, workflows, Worker, Pages headers, GCP setup script, guide, restore drill done locally). **Going live is yours:** follow [deployment.md](deployment.md); no cloud resource exists yet, and the database choice (Neon recommended) is made when you create the accounts.
 
 ## Exit criteria per phase (summary)
 
