@@ -81,6 +81,11 @@ export const serverEnvSchema = z
     /** Requests per minute per client IP on /v1/auth/* (sign-in, sign-up, resets). */
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(20),
 
+    /** Sentry DSN for the server project; empty disables error reporting. */
+    SENTRY_DSN: z.url().optional(),
+    /** Build identifier (git SHA) for Sentry releases and logs. */
+    RELEASE: z.string().max(64).optional(),
+
     ENABLE_SWAGGER: z.stringbool().optional(),
   })
   .superRefine((env, ctx) => {

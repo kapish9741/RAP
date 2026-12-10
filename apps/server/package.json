@@ -22,6 +22,7 @@
     "@roadside/notifications": "workspace:*",
     "@roadside/simulator": "workspace:*",
     "@roadside/storage": "workspace:*",
+    "@sentry/node": "11.16.0",
     "@socket.io/redis-adapter": "8.3.0",
     "@socket.io/redis-emitter": "5.1.0",
     "better-auth": "1.7.29",
