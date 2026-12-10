@@ -36,4 +36,5 @@ A self-review against architecture §5.4 and §12. "Test" names the automated te
 - **GPS spoofing can't be detected in a browser.** Plausibility checks flag obvious cases only.
 - **No 2FA for admins yet.** A Better Auth TOTP plugin is the planned follow-up.
 - **Start PIN stored in plain text** (4 digits, 5-attempt lockout, shown only to the booking's customer).
-- **No dependency/vulnerability scanning in CI yet.** Run `pnpm audit` before deploys; consider Dependabot.
+- **No dependency/vulnerability scanning in CI yet.** Run `pnpm audit --prod` before deploys; consider Dependabot.
+- **`pnpm audit --prod` (2026-12-06):** `ws` < 8.23 (high, pong-flood DoS) via `socket.io-client` was fixed with a pnpm override. Remaining: esbuild ≤ 0.24.2 (moderate) via `better-auth → drizzle-kit → @esbuild-kit`. It affects only esbuild's dev `serve` mode, which is never started there, so it's accepted until drizzle-kit drops `@esbuild-kit`.
