@@ -1,5 +1,6 @@
-/* Shared design tokens (neutral, Linear/Vercel-like). Apps import this file and add
-   `@source` for their own files. No gradients; subtle borders; strong hierarchy. */
+/* Shared design tokens: light, high-contrast surfaces with violet for action; motion is soft
+   and springy and switches off under prefers-reduced-motion. Apps import this file and add
+   `@source` for their own files. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/geist';
@@ -9,52 +10,56 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.13 155);
-  --warning: oklch(0.75 0.15 75);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 0.875rem;
+  --background: #ffffff;
+  --foreground: #1b1b1f;
+  --card: #ffffff;
+  --card-foreground: #1b1b1f;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1f;
+  /* Violet: 7.1:1 against white text. */
+  --primary: #6d28d9;
+  --primary-foreground: #ffffff;
+  --secondary: #f3eeff;
+  --secondary-foreground: #4c1d95;
+  --muted: #f7f7f5;
+  --muted-foreground: #5c5c66;
+  --accent: #f3eeff;
+  --accent-foreground: #4c1d95;
+  /* Red is kept for emergencies and destructive actions only. */
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --success: #0e8a63;
+  --warning: #b7791f;
+  --border: #e4e4e0;
+  --input: #e4e4e0;
+  --ring: #6d28d9;
+  --surface: #eef0ec;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.185 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.185 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.7 0.13 155);
-  --warning: oklch(0.8 0.14 75);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #111114;
+  --foreground: #f4f4f5;
+  --card: #1a1a1f;
+  --card-foreground: #f4f4f5;
+  --popover: #1a1a1f;
+  --popover-foreground: #f4f4f5;
+  --primary: #a78bfa;
+  --primary-foreground: #1b1033;
+  --secondary: #2a2140;
+  --secondary-foreground: #e9ddff;
+  --muted: #232329;
+  --muted-foreground: #a1a1aa;
+  --accent: #2a2140;
+  --accent-foreground: #e9ddff;
+  --destructive: #f05252;
+  --destructive-foreground: #ffffff;
+  --success: #34c391;
+  --warning: #e6b84d;
+  --border: #2e2e35;
+  --input: #34343c;
+  --ring: #a78bfa;
+  --surface: #17171b;
 }
 
 @theme inline {
@@ -85,6 +90,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -97,5 +104,128 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: 'ss01';
+  }
+}
+
+/* Motion. Durations stay short on actions (250 ms) and a little longer on arrivals (600 ms). */
+@keyframes rs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes rs-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+@keyframes rs-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.05);
+  }
+}
+@keyframes rs-digit {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes rs-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes rs-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+@keyframes rs-shimmer {
+  from {
+    background-position: -120px 0;
+  }
+  to {
+    background-position: 120px 0;
+  }
+}
+
+@utility animate-rise {
+  animation: rs-rise 0.6s var(--ease-spring) both;
+}
+@utility animate-sheet {
+  animation: rs-sheet 0.7s var(--ease-spring) both;
+}
+@utility animate-pop {
+  animation: rs-pop 0.45s var(--ease-spring);
+}
+@utility animate-digit {
+  animation: rs-digit 0.5s var(--ease-spring) both;
+}
+@utility animate-ping-soft {
+  animation: rs-ping 2s var(--ease-spring) infinite;
+}
+@utility animate-shimmer {
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  background-size: 120px 100%;
+  background-repeat: no-repeat;
+  animation: rs-shimmer 1.6s linear infinite;
+}
+/* Lift on hover, settle on press. */
+@utility pressable {
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s var(--ease-spring),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+/* Map pin that sends out soft rings (customer and self markers). */
+@utility marker-pulse {
+  position: relative;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    background: var(--primary);
+    animation: rs-pulse 2s var(--ease-spring) infinite;
+    z-index: -1;
+  }
+  &::after {
+    animation-delay: 1s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
