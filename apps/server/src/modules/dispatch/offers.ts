@@ -8,6 +8,7 @@ import { and, eq, gt, inArray, ne, schema, sql, type Database } from '@roadside/
 import { AppError } from '../../errors.js';
 import { rooms } from '../../infra/publisher.js';
 import { mechanicBookingView, offerView, type BookingViewDeps } from '../bookings/views.js';
+import { emailCustomer } from '../notifications/customer-email.js';
 import { enqueuePush } from '../push/push.js';
 import { violatedConstraint } from '../requests/idempotency.js';
 import { recordBookingEvent, recordRequestEvent } from '../shared/events.js';
@@ -165,6 +166,18 @@ export async function acceptOffer(
       kind: 'BOOKING_ASSIGNED',
       url: `/request/${request.id}`,
       dedupeKey: `assigned:${booking.id}`,
+    });
+    const [me] = await tx
+      .select({ name: schema.mechanicProfiles.displayName })
+      .from(schema.mechanicProfiles)
+      .where(eq(schema.mechanicProfiles.id, mechanicId));
+    await emailCustomer(deps, tx, {
+      customerUserId: request.customerUserId,
+      requestId: request.id,
+      bookingId: booking.id,
+      template: 'booking.assigned',
+      dedupeKey: `email:assigned:${booking.id}`,
+      data: { mechanicName: me?.name ?? '', service: category!.nameEn },
     });
     return { booking, request };
   });

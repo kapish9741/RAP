@@ -14,6 +14,8 @@ import { loadBookingFor, type BookingDeps } from '../bookings/bookings.js';
 import { enqueuePush } from '../push/push.js';
 import { violatedConstraint } from '../requests/idempotency.js';
 import { SYSTEM, recordBookingEvent } from '../shared/events.js';
+import { emailCustomer } from '../notifications/customer-email.js';
+import { formatInr } from '@roadside/i18n';
 import { openPayment } from './payments.js';
 
 function changed(deps: BookingDeps, bookingId: string, users: Array<string | null>) {
@@ -82,6 +84,14 @@ export async function submitQuote(
       kind: 'QUOTE_RECEIVED',
       url: `/request/${l.request.id}`,
       dedupeKey: `quote:${quoteId}`,
+    });
+    await emailCustomer(deps, tx, {
+      customerUserId: l.request.customerUserId,
+      requestId: l.request.id,
+      bookingId,
+      template: 'booking.quote',
+      dedupeKey: `email:quote:${quoteId}`,
+      data: { amount: formatInr(totals.totalPaise, 'en') },
     });
   });
   changed(deps, bookingId, [l.mechanicUserId, l.request.customerUserId]);

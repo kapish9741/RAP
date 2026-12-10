@@ -20,6 +20,7 @@ import { recordAudit, type RequestMeta } from '../audit/audit.js';
 import { loadBookingFor, type BookingDeps } from '../bookings/bookings.js';
 import { violatedConstraint } from '../requests/idempotency.js';
 import { SYSTEM, recordBookingEvent, recordRequestEvent } from '../shared/events.js';
+import { emailCustomer } from '../notifications/customer-email.js';
 
 type Admin = Extract<Principal, { kind: 'user' }>;
 const ACTIVE = sql.raw(
@@ -447,6 +448,16 @@ export async function adminCancelBooking(
         .update(schema.serviceRequests)
         .set({ isActive: false, closedAt: sql`now()` })
         .where(eq(schema.serviceRequests.id, l.request.id));
+    }
+    if (!canRedispatch) {
+      await emailCustomer(deps, tx, {
+        customerUserId: l.request.customerUserId,
+        requestId: l.request.id,
+        bookingId,
+        template: 'booking.cancelled',
+        dedupeKey: `email:cancelled:${bookingId}`,
+        data: { reason: input.reason },
+      });
     }
     await recordAudit(
       tx,

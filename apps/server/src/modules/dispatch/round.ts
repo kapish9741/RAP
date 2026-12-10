@@ -27,6 +27,8 @@ export interface DispatchDeps {
   logger: Logger;
   /** Simulated mechanics may serve requests everywhere except production (architecture §13). */
   allowSimulated: boolean;
+  /** For links in customer emails. */
+  customerAppUrl: string;
 }
 
 export interface RoundJob {

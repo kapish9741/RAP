@@ -17,6 +17,8 @@ import { loadBookingFor } from '../bookings/bookings.js';
 import { recordAudit, type RequestMeta } from '../audit/audit.js';
 import { enqueuePush } from '../push/push.js';
 import { SYSTEM, actorOf, recordBookingEvent } from '../shared/events.js';
+import { emailCustomer } from '../notifications/customer-email.js';
+import { formatInr } from '@roadside/i18n';
 
 type BookingRow = typeof schema.bookings.$inferSelect;
 type RequestRow = typeof schema.serviceRequests.$inferSelect;
@@ -115,6 +117,7 @@ async function move(
 
 /** CONFIRMED → SETTLED: posts commission (if any) to the mechanic ledger and closes the booking. */
 async function settle(
+  deps: Pick<BookingDeps, 'jobs' | 'customerAppUrl'>,
   tx: Database,
   p: PaymentRow,
   booking: BookingRow,
@@ -152,6 +155,24 @@ async function settle(
       principal: SYSTEM,
       reason: 'payment settled',
     });
+  const lines = (p.breakdown as { lines: Array<{ code: string; amountPaise: number }> }).lines;
+  await emailCustomer(deps, tx, {
+    customerUserId: request.customerUserId,
+    requestId: request.id,
+    bookingId: booking.id,
+    template: 'booking.receipt',
+    dedupeKey: `email:receipt:${p.id}`,
+    data: {
+      amount: formatInr(p.amountPaise, 'en'),
+      lines: [
+        ...lines.map((l): [string, string] => [
+          l.code.replaceAll('_', ' ').toLowerCase(),
+          formatInr(l.amountPaise, 'en'),
+        ]),
+        ['Total', formatInr(p.amountPaise, 'en')],
+      ],
+    },
+  });
   return settled;
 }
 
@@ -265,7 +286,7 @@ export async function confirmPayment(deps: BookingDeps, principal: Principal, bo
     const confirmed = await move(tx, p, 'CONFIRM', customerActor(principal), principal, {
       confirmedAt: new Date(),
     });
-    await settle(tx, confirmed, l.booking, l.request);
+    await settle(deps, tx, confirmed, l.booking, l.request);
   });
   notify(deps, bookingId, l.mechanicUserId, l.request.customerUserId);
 }
@@ -297,7 +318,7 @@ export async function disputePayment(
 
 /** After 24 h of customer silence the payment is confirmed automatically (decision §15.3). */
 export async function autoConfirmPayment(
-  deps: Pick<BookingDeps, 'db'>,
+  deps: Pick<BookingDeps, 'db' | 'jobs' | 'customerAppUrl'>,
   paymentId: string,
 ): Promise<boolean> {
   return deps.db.transaction(async (tx) => {
@@ -324,7 +345,7 @@ export async function autoConfirmPayment(
       { confirmedAt: new Date(), autoConfirmed: true },
       'auto-confirmed after 24 h',
     );
-    await settle(tx, confirmed, row!.booking, row!.request);
+    await settle(deps, tx, confirmed, row!.booking, row!.request);
     return true;
   });
 }

@@ -24,6 +24,7 @@ import {
   waitFor,
   type Harness,
 } from '../../test/harness.js';
+import { dispatchDeps } from '../dispatch/deps.js';
 import { autoConfirmPayment } from './payments.js';
 
 let h: Harness;
@@ -257,8 +258,8 @@ describe('payment disputes and auto-confirm', () => {
       method: 'CASH',
       amountPaise: p.amountPaise,
     });
-    expect(await autoConfirmPayment({ db: h.ctx.db.db }, p.id)).toBe(true);
-    expect(await autoConfirmPayment({ db: h.ctx.db.db }, p.id)).toBe(false); // idempotent
+    expect(await autoConfirmPayment(dispatchDeps(h.ctx), p.id)).toBe(true);
+    expect(await autoConfirmPayment(dispatchDeps(h.ctx), p.id)).toBe(false); // idempotent
     expect((await view(created)).payment).toMatchObject({ status: 'SETTLED', autoConfirmed: true });
   });
 });
