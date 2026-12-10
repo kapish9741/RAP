@@ -1,3 +1,5 @@
+// tsx in dev only applies the server's tsconfig inside apps/server, so pin the JSX runtime here.
+/** @jsxRuntime automatic @jsxImportSource react */
 import { render } from '@react-email/render';
 
 import type { Locale } from '@roadside/contracts';

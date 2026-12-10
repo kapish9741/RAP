@@ -22,7 +22,8 @@
     "db:generate": "pnpm --filter @roadside/database db:generate",
     "db:migrate": "pnpm --filter @roadside/database db:migrate",
     "sim:start": "pnpm --filter @roadside/server sim:start",
-    "test:e2e": "pnpm --filter @roadside/e2e test:e2e"
+    "test:e2e": "pnpm --filter @roadside/e2e test:e2e",
+    "test:infra": "node --test infrastructure/cloudflare/api-proxy/worker.test.mjs infrastructure/cloudflare/pages-headers.test.mjs"
   },
   "devDependencies": {
     "prettier": "3.10.2",

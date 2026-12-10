@@ -2,7 +2,7 @@
 
 Roadside assistance marketplace ("Uber for mechanics"). Customers whose car or bike has broken down are matched with nearby verified mechanics. The pilot runs in **Sonipat, Haryana** with 1–10 users, as three installable web apps (customer, mechanic, admin) in English and Hindi. It is **not** an emergency service: the request screen always shows a one-tap link to dial **112**.
 
-Source of truth: [`docs/architecture.md`](docs/architecture.md) · decisions: [`docs/adr/`](docs/adr/) · plan: [`docs/roadmap.md`](docs/roadmap.md) · runbooks: [`docs/runbooks/`](docs/runbooks/).
+Source of truth: [`docs/architecture.md`](docs/architecture.md) · decisions: [`docs/adr/`](docs/adr/) · plan: [`docs/roadmap.md`](docs/roadmap.md) · runbooks: [`docs/runbooks/`](docs/runbooks/) · deploy: [`docs/deployment.md`](docs/deployment.md).
 
 ## Commands
 Node 22 (`.nvmrc`), pnpm 10 (`packageManager`). Docker runs through OrbStack (`open -a OrbStack`).
@@ -14,6 +14,8 @@ pnpm db:migrate       # apply migrations to DATABASE_URL
 pnpm dev              # API+realtime+worker :4000, customer :5173, mechanic :5174, admin :5175
 pnpm lint && pnpm typecheck && pnpm test
 pnpm test:integration # needs infra up; wipes roadside_test only
+pnpm test:infra       # Cloudflare Worker + Pages headers (node --test)
+pnpm test:e2e         # Playwright golden path; needs `pnpm dev` + a seeded mechanic (LOADTEST_PASSWORD)
 pnpm build
 pnpm format           # prettier --write
 pnpm db:generate      # new migration from schema changes (packages/database)
@@ -38,7 +40,7 @@ Gotchas:
 - **Tooling:** Turborepo, pnpm, Docker, GitHub Actions, Vitest, Playwright, Bruno, k6, ESLint, Prettier.
 
 ## Conventions
-- **Layout:** `apps/{customer-web,mechanic-web,admin-web,server}`, `packages/{config,contracts,domain,database,auth,geospatial,notifications,storage,simulator,ui,i18n}`.
+- **Layout:** `apps/{customer-web,mechanic-web,admin-web,server}`, `packages/{config,contracts,domain,database,auth,geospatial,notifications,storage,simulator,ui,i18n}`, `e2e/`, `infrastructure/{docker,maps,cloudflare,gcp}`.
 - **Business rules** (state machines, pricing, ranking, plausibility) live **only** in `packages/domain` as pure functions, never in route handlers or the frontend.
 - **Server imports:** `api/`, `realtime/` and `worker/` never import each other; `modules/` never imports any of them. Emits go through the `RealtimePublisher` (redis-emitter).
 - **Authorization** goes through `can(principal, action, resource)` from `packages/auth`. No `role ===` checks anywhere else.

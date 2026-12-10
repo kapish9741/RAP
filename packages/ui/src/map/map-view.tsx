@@ -7,10 +7,14 @@ import {
   Marker,
   NavigationControl,
   addProtocol,
+  setWorkerUrl,
   type GeoJSONSource,
   type MapMouseEvent,
   type StyleSpecification,
 } from 'maplibre-gl';
+// MapLibre finds its worker relative to import.meta.url, which breaks once Vite pre-bundles it
+// into .vite/deps (dev 504). An explicit asset URL works in dev and in production builds.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Protocol } from 'pmtiles';
 import { useEffect, useRef, useState } from 'react';
 
@@ -142,6 +146,7 @@ export default function MapView(props: MapViewProps) {
   useEffect(() => {
     if (!container.current) return;
     if (!protocolRegistered) {
+      setWorkerUrl(workerUrl);
       addProtocol('pmtiles', new Protocol().tile);
       protocolRegistered = true;
     }
@@ -248,7 +253,8 @@ export default function MapView(props: MapViewProps) {
 
   return (
     <div className={cn('relative overflow-hidden rounded-lg border', props.className)}>
-      <div ref={container} className="absolute inset-0" />
+      {/* Not `absolute inset-0`: maplibre-gl.css (unlayered) forces .maplibregl-map to position: relative. */}
+      <div ref={container} className="size-full" />
       {!props.tilesUrl ? (
         <p className="pointer-events-none absolute bottom-2 left-2 rounded bg-background/90 px-2 py-1 text-xs text-muted-foreground">
           {props.noBasemapLabel ?? 'Basemap not installed (see infrastructure/maps)'}

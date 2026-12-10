@@ -13,6 +13,7 @@ import {
 } from '@roadside/contracts';
 
 import type { AppContext } from '../context.js';
+import { originAuthValid } from '../infra/origin-auth.js';
 import { rooms } from '../infra/publisher.js';
 import { createRedis } from '../infra/redis.js';
 import { loadBookingFor } from '../modules/bookings/bookings.js';
@@ -81,9 +82,13 @@ export function attachRealtime(httpServer: HttpServer, ctx: AppContext): Realtim
     cors: { origin: ctx.origins, credentials: true },
     // CORS does not apply to WebSockets, so the browser Origin is checked here. Without it, any
     // site could open a socket that carries the user's cookie (cross-site WebSocket hijacking).
+    // Upgrades skip Fastify's hooks, so the proxy lock (ADR-0011) is enforced here as well.
     allowRequest: (request, callback) => {
       const origin = request.headers.origin;
-      callback(null, origin !== undefined && ctx.origins.includes(origin));
+      const viaProxy =
+        !ctx.env.ORIGIN_AUTH_SECRET ||
+        originAuthValid(request.headers['x-origin-auth'], ctx.env.ORIGIN_AUTH_SECRET);
+      callback(null, viaProxy && origin !== undefined && ctx.origins.includes(origin));
     },
     adapter: createAdapter(pub, sub),
   });

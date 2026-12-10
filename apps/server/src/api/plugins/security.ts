@@ -1,8 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
-
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 
 import { AppError } from '../../errors.js';
+import { originAuthValid } from '../../infra/origin-auth.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -12,12 +11,6 @@ declare module 'fastify' {
 }
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-}
 
 export interface SecurityOptions {
   origins: string[];
@@ -38,9 +31,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
   app.addHook('onRequest', async (request: FastifyRequest) => {
     let trustedProxy = false;
     if (options.originAuthSecret) {
-      const presented = request.headers['x-origin-auth'];
-      trustedProxy =
-        typeof presented === 'string' && safeEqual(presented, options.originAuthSecret);
+      trustedProxy = originAuthValid(request.headers['x-origin-auth'], options.originAuthSecret);
       if (!trustedProxy && request.url !== '/healthz') {
         throw new AppError('FORBIDDEN', 'Direct access is not allowed');
       }
