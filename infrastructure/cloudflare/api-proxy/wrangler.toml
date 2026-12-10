@@ -1,0 +1,12 @@
+# Deploy: see docs/deployment.md §Cloudflare. Fill in DOMAIN; secrets are set with `wrangler secret put`.
+name = "roadside-api-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# Route the API hostname to this Worker (the zone must be on Cloudflare).
+routes = [{ pattern = "api.DOMAIN", custom_domain = true }]
+
+[env.staging]
+name = "roadside-api-proxy-staging"
+routes = [{ pattern = "api-staging.DOMAIN", custom_domain = true }]
