@@ -16,6 +16,7 @@ import {
   Field,
   Section,
   Textarea,
+  cn,
   json,
   usePushSubscription,
   useRealtime,
@@ -29,6 +30,37 @@ import { BookingMoney } from './booking-money.js';
 
 const MapView = lazy(() => import('@roadside/ui/map'));
 const BEFORE_SERVICE = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED'];
+// Display only: which of the four progress segments a status falls in.
+const PROGRESS_STAGE: Partial<Record<string, number>> = {
+  ASSIGNED: 0,
+  EN_ROUTE: 1,
+  ARRIVED: 2,
+  IN_SERVICE: 3,
+  VEHICLE_LOADED: 3,
+  IN_TRANSIT_TO_GARAGE: 3,
+  DELIVERED: 3,
+  COMPLETED: 4,
+  CLOSED: 4,
+};
+
+function BookingProgress({ status }: { status: string }) {
+  const stage = PROGRESS_STAGE[status];
+  if (stage === undefined) return null;
+  return (
+    <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className={cn(
+            'h-1.5 rounded-full bg-border transition-colors duration-500',
+            i < stage && 'bg-success',
+            i === stage && 'animate-shimmer bg-primary',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
 
 function useDark() {
   const { theme } = useTheme();
@@ -77,12 +109,12 @@ function MechanicCard({ booking }: { booking: BookingCustomerView }) {
   const { t } = useTranslation('customer');
   const m = booking.mechanic;
   return (
-    <div className="flex items-center gap-4">
-      <div className="size-16 shrink-0 overflow-hidden rounded-full border bg-muted">
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="size-16 shrink-0 overflow-hidden rounded-full border-2 border-primary bg-accent ring-4 ring-primary/10">
         {m.photoUrl ? <img src={m.photoUrl} alt="" className="size-full object-cover" /> : null}
       </div>
-      <div className="grid flex-1 gap-0.5">
-        <p className="flex items-center gap-2 font-semibold">
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <p className="flex flex-wrap items-center gap-2 font-semibold">
           {m.displayName}
           {m.isSimulated ? <DemoBadge label={t('request.track.demo')} /> : null}
         </p>
@@ -95,7 +127,7 @@ function MechanicCard({ booking }: { booking: BookingCustomerView }) {
         </p>
       </div>
       {m.phoneE164 ? (
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="w-full sm:w-auto">
           <a href={`tel:${m.phoneE164}`}>
             <Phone />
             {t('request.track.call')}
@@ -279,15 +311,25 @@ export function RequestTrackerPage() {
         {stale ? <Alert>{t('request.track.mechanicStale')}</Alert> : null}
         <ConnectionIndicator state={connection} />
         {b.startPin ? (
-          <div className="grid gap-1 rounded-lg border p-4 text-center">
-            <p className="text-sm text-muted-foreground">{t('request.track.pin')}</p>
-            <p className="font-mono text-5xl font-semibold tracking-[0.3em]" aria-live="polite">
-              {b.startPin}
+          <div className="grid gap-3 rounded-2xl border border-primary/15 bg-accent/60 p-4 text-center">
+            <p className="text-sm font-semibold">{t('request.track.pin')}</p>
+            <p className="flex justify-center gap-2" aria-live="polite" aria-label={b.startPin}>
+              {b.startPin.split('').map((digit, i) => (
+                <span
+                  key={`${i}-${digit}`}
+                  aria-hidden
+                  className="animate-digit grid h-14 w-11 place-items-center rounded-xl border-[1.5px] border-primary/20 bg-background text-3xl font-extrabold text-primary tabular-nums"
+                  style={{ animationDelay: `${300 + i * 100}ms` }}
+                >
+                  {digit}
+                </span>
+              ))}
             </p>
             <p className="text-xs text-muted-foreground">{t('request.track.pinHint')}</p>
           </div>
         ) : null}
-        <Badge variant="outline" className="justify-self-start">
+        <BookingProgress status={b.status} />
+        <Badge variant="accent" className="justify-self-start">
           {t(`request.track.statuses.${b.status}`)}
         </Badge>
       </Section>

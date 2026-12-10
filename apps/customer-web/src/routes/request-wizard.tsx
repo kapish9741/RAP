@@ -1,5 +1,18 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Bike, Car, Crosshair, MapPin } from 'lucide-react';
+import {
+  BatteryWarning,
+  Bike,
+  Car,
+  CircleHelp,
+  Crosshair,
+  Disc3,
+  Fuel,
+  KeyRound,
+  MapPin,
+  Truck,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -30,6 +43,36 @@ const SONIPAT = { lat: 28.9931, lng: 77.0151 };
 const CONSENT_VERSION = '2026-12';
 
 type Step = 'location' | 'vehicle' | 'problem' | 'details' | 'review';
+const STEPS: Step[] = ['location', 'vehicle', 'problem', 'details', 'review'];
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  TYRE: Disc3,
+  BATTERY: BatteryWarning,
+  FUEL: Fuel,
+  LOCKOUT: KeyRound,
+  MINOR_MECHANICAL: Wrench,
+  TOWING: Truck,
+  DIAGNOSTICS: CircleHelp,
+};
+
+/** Five segments: done ones filled, the current one shimmering. */
+function StepProgress({ step }: { step: Step }) {
+  const current = STEPS.indexOf(step);
+  return (
+    <div className="grid grid-cols-5 gap-1.5" aria-hidden>
+      {STEPS.map((s, i) => (
+        <span
+          key={s}
+          className={cn(
+            'h-1.5 rounded-full bg-border transition-colors duration-500',
+            i < current && 'bg-primary',
+            i === current && 'animate-shimmer bg-primary/70',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
 interface Point {
   lat: number;
   lng: number;
@@ -46,21 +89,35 @@ function useDark() {
 function BigChoice({
   selected,
   onClick,
+  icon: Icon,
   children,
 }: {
   selected: boolean;
   onClick: () => void;
+  icon?: LucideIcon | undefined;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={selected}
       className={cn(
-        'flex min-h-16 items-center gap-3 rounded-lg border px-4 text-left text-base font-medium transition-colors hover:bg-accent',
-        selected && 'border-primary ring-2 ring-primary/20',
+        'pressable flex min-h-16 items-center gap-3 rounded-2xl border-[1.5px] bg-card px-4 py-3 text-left text-base font-semibold hover:border-primary/40 hover:shadow-md',
+        // Re-keyed by `selected` at the call site so the pop replays on every pick.
+        selected && 'animate-pop border-primary bg-accent ring-4 ring-primary/10',
       )}
     >
+      {Icon ? (
+        <span
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-xl bg-muted transition-colors',
+            selected && 'bg-primary text-primary-foreground',
+          )}
+        >
+          <Icon className="size-5" />
+        </span>
+      ) : null}
       {children}
     </button>
   );
@@ -170,6 +227,7 @@ export function RequestWizardPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-xl gap-4">
+      <StepProgress step={step} />
       <EmergencyNotice />
 
       {step === 'location' ? (
@@ -216,24 +274,30 @@ export function RequestWizardPage() {
 
       {step === 'vehicle' ? (
         <Section title={t('request.steps.vehicle')}>
-          <BigChoice
-            selected={vehicleType === 'BIKE'}
-            onClick={() => {
-              setVehicleType('BIKE');
-              setStep('problem');
-            }}
-          >
-            <Bike className="size-6" /> {t('request.vehicle.bike')}
-          </BigChoice>
-          <BigChoice
-            selected={vehicleType === 'CAR'}
-            onClick={() => {
-              setVehicleType('CAR');
-              setStep('problem');
-            }}
-          >
-            <Car className="size-6" /> {t('request.vehicle.car')}
-          </BigChoice>
+          <div className="grid grid-cols-2 gap-3">
+            <BigChoice
+              key={`bike-${vehicleType === 'BIKE'}`}
+              selected={vehicleType === 'BIKE'}
+              icon={Bike}
+              onClick={() => {
+                setVehicleType('BIKE');
+                setStep('problem');
+              }}
+            >
+              {t('request.vehicle.bike')}
+            </BigChoice>
+            <BigChoice
+              key={`car-${vehicleType === 'CAR'}`}
+              selected={vehicleType === 'CAR'}
+              icon={Car}
+              onClick={() => {
+                setVehicleType('CAR');
+                setStep('problem');
+              }}
+            >
+              {t('request.vehicle.car')}
+            </BigChoice>
+          </div>
           <Button variant="ghost" onClick={() => setStep('location')}>
             {t('request.back')}
           </Button>
@@ -242,20 +306,23 @@ export function RequestWizardPage() {
 
       {step === 'problem' ? (
         <Section title={t('request.steps.problem')}>
-          {options.map((c) => (
-            <BigChoice
-              key={c.code}
-              selected={category?.code === c.code}
-              onClick={() => setCategory(c)}
-            >
-              <span className="grid">
-                <span>{lng === 'hi' ? c.nameHi : c.nameEn}</span>
-                <span className="text-sm font-normal text-muted-foreground">
-                  {lng === 'hi' ? c.descriptionHi : c.descriptionEn}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {options.map((c) => (
+              <BigChoice
+                key={`${c.code}-${category?.code === c.code}`}
+                selected={category?.code === c.code}
+                icon={CATEGORY_ICONS[c.code]}
+                onClick={() => setCategory(c)}
+              >
+                <span className="grid">
+                  <span>{lng === 'hi' ? c.nameHi : c.nameEn}</span>
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {lng === 'hi' ? c.descriptionHi : c.descriptionEn}
+                  </span>
                 </span>
-              </span>
-            </BigChoice>
-          ))}
+              </BigChoice>
+            ))}
+          </div>
           {category?.requiresTowing ? (
             <div className="grid gap-3 rounded-lg border p-3">
               <p className="flex items-center gap-2 text-sm font-medium">
