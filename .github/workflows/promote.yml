@@ -1,0 +1,29 @@
+name: Promote to production
+
+# Manual: deploys the image (same digest) and app sources of a commit already on staging. Protect the "production"
+# GitHub environment with required reviewers so this waits for approval.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit SHA already deployed to staging (see the Deploy run summary)'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: A full commit SHA is required
+        run: echo "${{ inputs.sha }}" | grep -Eq '^[0-9a-f]{40}$'
+
+  production:
+    needs: check
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: production
+      sha: ${{ inputs.sha }}
+    secrets: inherit

@@ -1,0 +1,106 @@
+name: Deploy environment
+
+# Reusable: migrate → deploy Cloud Run → deploy the three Pages apps → smoke check.
+# Called by deploy.yml (staging, automatic) and promote.yml (production, manual + approval).
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true } # staging | production
+      sha: { type: string, required: true } # commit: image tag and the source the apps are built from
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: ${{ inputs.environment }}
+    env:
+      ENV: ${{ inputs.environment }}
+      REGION: ${{ vars.GCP_REGION }}
+      SUFFIX: ${{ inputs.environment == 'staging' && '-staging' || '' }}
+      DOMAIN: ${{ vars.DOMAIN }}
+      R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+      EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Resolve settings
+        run: |
+          test -n "$DOMAIN" && test -n "$R2_ACCOUNT_ID" && test -n "$EMAIL_FROM" || { echo "Set the DOMAIN, R2_ACCOUNT_ID and EMAIL_FROM variables"; exit 1; }
+          envsubst '${DOMAIN} ${R2_ACCOUNT_ID} ${EMAIL_FROM}' < infrastructure/gcp/env.$ENV.yaml > env.yaml
+          echo "RELEASE: \"${{ inputs.sha }}\"" >> env.yaml
+          # Immutable digest of the image built for this commit.
+          IMAGE=$(gcloud artifacts docker images describe \
+            "$REGION-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/roadside/server:${{ inputs.sha }}" \
+            --format='value(image_summary.fully_qualified_digest)')
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          # Required secrets must have a value; optional ones are skipped until they get one.
+          id() { echo "$ENV-$(echo "$1" | tr 'A-Z_' 'a-z-')"; }
+          has() { [ -n "$(gcloud secrets versions list "$(id "$1")" --filter=state=enabled --limit=1 --format='value(name)')" ]; }
+          SECRETS=""
+          for n in DATABASE_URL REDIS_URL BETTER_AUTH_SECRET ORIGIN_AUTH_SECRET CRON_SECRET RESEND_API_KEY \
+                   STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
+            has "$n" || { echo "Secret $(id "$n") has no value"; exit 1; }
+            SECRETS="$SECRETS,$n=$(id "$n"):latest"
+          done
+          for n in ORS_API_KEY SENTRY_DSN; do
+            has "$n" && SECRETS="$SECRETS,$n=$(id "$n"):latest" || echo "Optional $n not set; skipping"
+          done
+          echo "SECRETS=${SECRETS#,}" >> "$GITHUB_ENV"
+
+      # Forward-only, backwards-compatible migrations run before the new revision (expand → migrate → contract).
+      - name: Migrate
+        run: |
+          gcloud run jobs deploy "roadside-migrate-$ENV" --image "$IMAGE" --region "$REGION" \
+            --service-account "${{ vars.GCP_RUNTIME_SA }}" --command node --args dist/migrate.mjs \
+            --set-secrets "DATABASE_URL=$ENV-database-url:latest" --max-retries 0 --task-timeout 300
+          gcloud run jobs execute "roadside-migrate-$ENV" --region "$REGION" --wait
+
+      - name: Deploy Cloud Run
+        run: |
+          gcloud run deploy "roadside-$ENV" --image "$IMAGE" --region "$REGION" \
+            --service-account "${{ vars.GCP_RUNTIME_SA }}" \
+            --cpu 1 --memory 512Mi --no-cpu-throttling --concurrency 250 --timeout 3600 \
+            --min-instances 0 --max-instances 2 --session-affinity --ingress all --allow-unauthenticated \
+            --env-vars-file env.yaml --set-secrets "$SECRETS"
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and deploy the apps to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_API_URL: https://api${{ env.SUFFIX }}.${{ vars.DOMAIN }}
+          VITE_TILES_URL: ${{ vars.VITE_TILES_URL }}
+          VITE_MAP_ASSETS_URL: ${{ vars.VITE_MAP_ASSETS_URL }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+        run: |
+          BRANCH=$([ "$ENV" = production ] && echo main || echo staging)
+          for app in customer mechanic admin; do
+            pnpm --filter "@roadside/$app-web" build
+            node infrastructure/cloudflare/pages-headers.mjs "apps/$app-web/dist"
+            pnpm dlx wrangler@4.166.0 pages deploy "apps/$app-web/dist" \
+              --project-name "roadside-$app" --branch "$BRANCH" --commit-hash "${{ inputs.sha }}"
+          done
+
+      - name: Smoke check through the Worker
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS "https://api$SUFFIX.$DOMAIN/readyz" && exit 0
+            sleep 6
+          done
+          echo "API not ready via https://api$SUFFIX.$DOMAIN"; exit 1
