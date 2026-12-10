@@ -10,11 +10,31 @@ import { sql, type Database } from '@roadside/database';
 export const jobDefinitions = {
   'email.send': {
     schema: z.object({
-      template: z.enum(['auth.verify-email', 'auth.reset-password']),
+      template: z.enum([
+        'auth.verify-email',
+        'auth.reset-password',
+        'booking.assigned',
+        'booking.quote',
+        'booking.receipt',
+        'booking.cancelled',
+      ]),
       to: z.email(),
       name: z.string(),
       url: z.url(),
       locale: localeSchema,
+      /** Unique per logical email: the delivery log and the provider both use it to drop duplicates. */
+      dedupeKey: z.string().min(8).max(200),
+      recipientUserId: z.uuid().nullish(),
+      bookingId: z.uuid().nullish(),
+      data: z
+        .object({
+          mechanicName: z.string().optional(),
+          amount: z.string().optional(),
+          lines: z.array(z.tuple([z.string(), z.string()])).optional(),
+          reason: z.string().optional(),
+          service: z.string().optional(),
+        })
+        .default({}),
     }),
     queue: {
       retryLimit: 5,

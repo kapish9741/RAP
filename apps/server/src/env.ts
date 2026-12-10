@@ -39,7 +39,9 @@ export const serverEnvSchema = z
     /** Header carrying the real client IP, set by the trusted proxy (cf-connecting-ip). */
     CLIENT_IP_HEADER: z.string().optional(),
 
-    EMAIL_TRANSPORT: z.enum(['mailpit']).default('mailpit'),
+    EMAIL_TRANSPORT: z.enum(['mailpit', 'resend']).default('mailpit'),
+    /** Resend API key (staging/production). Its sending domain must be verified (SPF/DKIM). */
+    RESEND_API_KEY: z.string().startsWith('re_').optional(),
     MAILPIT_URL: z.url().default('http://localhost:8025'),
     EMAIL_FROM: z.email(),
     EMAIL_FROM_NAME: z.string().default('Roadside'),
@@ -82,6 +84,13 @@ export const serverEnvSchema = z
     ENABLE_SWAGGER: z.stringbool().optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.EMAIL_TRANSPORT === 'resend' && !env.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'is required when EMAIL_TRANSPORT=resend',
+      });
+    }
     if (env.APP_ENV === 'production' && env.SIMULATOR_ENABLED) {
       ctx.addIssue({
         code: 'custom',

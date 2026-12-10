@@ -287,6 +287,12 @@ importers:
       '@fastify/swagger-ui':
         specifier: 6.1.5
         version: 6.1.5
+      '@react-email/components':
+        specifier: 1.0.12
+        version: 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@react-email/render':
+        specifier: 2.3.1
+        version: 2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@roadside/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -305,6 +311,9 @@ importers:
       '@roadside/geospatial':
         specifier: workspace:*
         version: link:../../packages/geospatial
+      '@roadside/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@roadside/notifications':
         specifier: workspace:*
         version: link:../../packages/notifications
@@ -338,6 +347,12 @@ importers:
       pino:
         specifier: 10.4.0
         version: 10.4.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
       socket.io:
         specifier: 4.8.4
         version: 4.8.4
