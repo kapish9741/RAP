@@ -23,8 +23,9 @@ export function SignInPage() {
     <CenteredPage>
       <SignInForm
         client={authClient}
-        onSignedIn={() => {
-          void queryClient.invalidateQueries({ queryKey: ['me'] });
+        onSignedIn={async () => {
+          // Wait for the fresh session: the next page's guard reads the cached 'me' query.
+          await queryClient.refetchQueries({ queryKey: ['me'] });
           void navigate('/account');
         }}
         footer={

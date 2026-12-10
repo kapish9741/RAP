@@ -69,7 +69,7 @@ export function SignInForm({
   footer,
 }: {
   client: WebAuthClient;
-  onSignedIn: () => void;
+  onSignedIn: () => void | Promise<void>;
   footer?: ReactNode;
 }) {
   const { t } = useTranslation('auth');
@@ -83,7 +83,7 @@ export function SignInForm({
     setError(null);
     const result = await client.signIn.email(values);
     if (result.error) return setError(errorKey(result.error.code));
-    onSignedIn();
+    await onSignedIn();
   });
 
   const fieldError = (name: 'email' | 'password') => {
