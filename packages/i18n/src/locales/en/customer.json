@@ -112,7 +112,17 @@
       "cancelReason": "Why are you cancelling?",
       "cancelFeeWarning": "A cancellation fee of {{amount}} applies now.",
       "demo": "Demo mechanic",
-      "mechanicStale": "We've lost contact with your mechanic's phone. You can call them directly."
+      "mechanicStale": "We've lost contact with your mechanic's phone. You can call them directly.",
+      "timeline": "Timeline"
+    },
+    "sheet": {
+      "current": "Using your current location",
+      "pinned": "Pin set on the map",
+      "notSet": "Where are you?",
+      "change": "Change",
+      "find": "Find a mechanic",
+      "pickProblem": "Pick what’s wrong to see the price",
+      "needLocation": "Set your location first"
     }
   },
   "money": {

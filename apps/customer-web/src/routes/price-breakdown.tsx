@@ -16,14 +16,14 @@ export function PriceBreakdown({ estimate }: { estimate: PriceEstimate }) {
         : t('request.review.towing', { km: quantity });
   return (
     <div className="grid gap-3">
-      <dl className="grid gap-2 text-sm">
+      <dl className="animate-rise grid gap-2 rounded-2xl border border-primary/15 bg-accent/60 p-4 text-sm">
         {estimate.lines.map((line) => (
           <div key={line.code} className="flex justify-between gap-4">
             <dt>{label(line.code, line.quantity)}</dt>
             <dd className="tabular-nums">{money(line.amountPaise)}</dd>
           </div>
         ))}
-        <div className="flex justify-between gap-4 border-t pt-2 text-base font-semibold">
+        <div className="flex items-baseline justify-between gap-4 border-t border-primary/15 pt-3 text-base font-bold">
           <dt>
             {t('request.review.total')}
             {estimate.distanceSource === 'APPROX' ? (
@@ -32,7 +32,9 @@ export function PriceBreakdown({ estimate }: { estimate: PriceEstimate }) {
               </span>
             ) : null}
           </dt>
-          <dd className="tabular-nums">{money(estimate.totalPaise)}</dd>
+          <dd className="animate-digit text-2xl font-extrabold text-primary tabular-nums [animation-delay:200ms]">
+            {money(estimate.totalPaise)}
+          </dd>
         </div>
       </dl>
       <ul className="grid gap-1 text-xs text-muted-foreground">

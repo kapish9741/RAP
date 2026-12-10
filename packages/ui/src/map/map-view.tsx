@@ -48,6 +48,8 @@ export interface MapViewProps {
   dark?: boolean;
   lang?: 'en' | 'hi';
   fitToMarkers?: boolean;
+  /** Zoom buttons; off for full-bleed maps where floating controls sit on top. */
+  controls?: boolean;
   onPick?: (point: LatLng) => void;
   className?: string;
   noBasemapLabel?: string;
@@ -112,9 +114,9 @@ function circlePolygon(center: LatLng, radiusM: number): Feature {
 }
 
 const toneClass: Record<MarkerTone, string> = {
-  self: 'bg-primary ring-primary/30',
+  self: 'marker-pulse bg-primary ring-primary/30',
   mechanic: 'bg-foreground ring-foreground/20',
-  customer: 'bg-destructive ring-destructive/30',
+  customer: 'marker-pulse bg-primary ring-primary/30',
   flagged: 'bg-warning ring-warning/40',
   demo: 'bg-muted-foreground ring-muted-foreground/30',
 };
@@ -122,7 +124,7 @@ const toneClass: Record<MarkerTone, string> = {
 function markerElement(marker: MapMarker): HTMLElement {
   const el = document.createElement('div');
   el.className = cn(
-    'size-4 rounded-full border-2 border-background ring-4',
+    'size-5 rounded-full border-[3px] border-background shadow-md ring-4',
     toneClass[marker.tone],
   );
   if (marker.label) el.title = marker.label;
@@ -157,7 +159,9 @@ export default function MapView(props: MapViewProps) {
       zoom: props.zoom ?? 13,
       attributionControl: { compact: true },
     });
-    instance.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    if (props.controls !== false) {
+      instance.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    }
     instance.on('click', (e: MapMouseEvent) =>
       onPick.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }),
     );
