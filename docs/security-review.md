@@ -20,7 +20,7 @@ A self-review against architecture §5.4 and §12. "Test" names the automated te
 | Uploads | Magic-byte type check, size caps, sha256, private bucket, 5-minute signed URLs, audited views | `validate.test`, `phase2.int` |
 | Secrets | Validated env; never logged (pino redaction); `.env` git-ignored; no secrets in errors | `env.test` |
 | Errors | Closed error-code enum; stack traces only in logs/Sentry | error-handler |
-| Proxy lock | `X-Origin-Auth` required when configured; client IP trusted only with it | (review) |
+| Proxy lock | `X-Origin-Auth` required when configured (HTTP and socket upgrades); client IP trusted only with it | `origin-lock.int` |
 | Audit | Admin views, verification decisions, manual assignment, cancels, pricing, ledger, disputes, simulator | `phase2.int`, `money.int`, `ops.int` |
 | Privacy | ~500 m grid before acceptance, live location only during the booking, 30-day trail retention, Aadhaar masked, no PII in push or Sentry | `geo.test`, dispatch offer privacy, `presence.int` retention |
 | Integrity | Partial unique indexes (one active booking per mechanic/request, one pending offer, one open quote, one live payment); append-only events, audit and ledger | `dispatch.int` (DB), 50-way concurrency test |
@@ -28,6 +28,7 @@ A self-review against architecture §5.4 and §12. "Test" names the automated te
 
 ## Findings fixed during this pass
 - Expired idempotency keys and auth verification tokens were never purged. Now handled by the daily maintenance job.
+- The proxy origin lock wasn't applied to WebSocket upgrades, which skip Fastify's hooks, so a socket could be opened directly against `run.app`. Now checked in `allowRequest` (`origin-lock.int` test).
 - A registered customer's saved phone wasn't used for requests (it isn't in the session). Now read from the database.
 
 ## Accepted risks / deferred (honest list)
