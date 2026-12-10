@@ -50,6 +50,11 @@ export class Simulator {
     assertSimulatorAllowed({ APP_ENV: env.appEnv, SIMULATOR_ENABLED: env.enabled });
   }
 
+  /** The bot accounts of the current run (their bases, ids), e.g. to stage a nearby breakdown. */
+  get accounts() {
+    return this.bots.map((b) => b.account);
+  }
+
   get running(): boolean {
     return this.startedAt !== null;
   }

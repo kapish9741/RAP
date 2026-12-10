@@ -107,3 +107,10 @@ export const complaintStatus = pgEnum('complaint_status', [
   'RESOLVED',
   'REJECTED',
 ]);
+export const notificationChannel = pgEnum('notification_channel', ['EMAIL', 'PUSH']);
+export const notificationStatus = pgEnum('notification_status', [
+  'QUEUED',
+  'SENT',
+  'FAILED',
+  'SKIPPED',
+]);

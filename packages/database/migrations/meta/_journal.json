@@ -57,6 +57,13 @@
       "when": 1796575759751,
       "tag": "0007_quotes_payments_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796577500498,
+      "tag": "0008_notifications_log",
+      "breakpoints": true
     }
   ]
 }

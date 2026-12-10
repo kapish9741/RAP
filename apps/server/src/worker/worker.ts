@@ -55,7 +55,7 @@ export async function startWorker(ctx: AppContext): Promise<void> {
     'payment.autoconfirm',
     { pollingIntervalSeconds: 30 },
     async (jobs) => {
-      for (const job of jobs) await autoConfirmPayment({ db: ctx.db.db }, job.data.paymentId);
+      for (const job of jobs) await autoConfirmPayment(deps, job.data.paymentId);
     },
   );
 

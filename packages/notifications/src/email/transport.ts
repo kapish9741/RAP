@@ -8,6 +8,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Stable per logical message, so a provider can drop duplicate sends. */
+  idempotencyKey?: string | undefined;
 }
 
 /** A provider that can deliver an email. Mailpit locally; Resend in staging and production (Phase 9). */

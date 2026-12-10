@@ -1,4 +1,7 @@
 {
   "extends": "@roadside/config/tsconfig/node.json",
-  "include": ["src", "vitest.config.ts", "vitest.integration.config.ts", "tsdown.config.ts"]
+  "include": ["src", "vitest.config.ts", "vitest.integration.config.ts", "tsdown.config.ts"],
+  "compilerOptions": {
+    "jsx": "react-jsx"
+  }
 }

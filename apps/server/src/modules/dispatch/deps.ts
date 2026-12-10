@@ -13,5 +13,6 @@ export function dispatchDeps(ctx: AppContext): OfferDeps {
     logger: ctx.logger,
     // Simulated mechanics may serve requests everywhere except production (architecture §13).
     allowSimulated: ctx.env.APP_ENV !== 'production',
+    customerAppUrl: ctx.env.CUSTOMER_APP_URL,
   };
 }
