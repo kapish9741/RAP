@@ -19,6 +19,8 @@ import {
   transitionInputSchema,
 } from '@roadside/contracts';
 
+import { eq, schema } from '@roadside/database';
+
 import type { AppContext } from '../../context.js';
 import { AppError } from '../../errors.js';
 import {
@@ -100,12 +102,19 @@ export function dispatchRoutes(app: FastifyInstance, ctx: AppContext): void {
       if (user) assertCan(user.principal, 'request:create');
       const priced = await estimate(deps, request.body);
       return idempotent(ctx.db.db, request, reply, user?.principal ?? null, async (tx) => {
+        // The saved phone lives on the user row, not in the session, so read it fresh.
+        const [saved] = user?.user
+          ? await tx
+              .select({ phoneE164: schema.users.phoneE164 })
+              .from(schema.users)
+              .where(eq(schema.users.id, user.user.id))
+          : [];
         const caller = user?.user
           ? {
               kind: 'user' as const,
               userId: user.user.id,
               name: user.user.name,
-              phoneE164: (user.user as { phoneE164?: string | null }).phoneE164 ?? null,
+              phoneE164: saved?.phoneE164 ?? null,
             }
           : { kind: 'anonymous' as const };
         const { request: row, guestToken } = await createRequest(
