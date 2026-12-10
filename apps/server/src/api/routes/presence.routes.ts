@@ -77,7 +77,8 @@ export function presenceRoutes(app: FastifyInstance, ctx: AppContext): void {
     },
   );
 
-  // Cloud Scheduler entry point (ADR-0016). Locally guarded by CRON_SECRET; Phase 11 adds OIDC.
+  // Cloud Scheduler entry point (ADR-0016), called through the Worker with X-Cron-Secret.
+  // (OIDC wouldn't survive the proxy's Host rewrite, so a shared secret it is; docs/deployment.md §8.)
   r.post('/internal/cron/daily', { schema: { hide: true } }, async (request, reply) => {
     const presented = request.headers['x-cron-secret'];
     const secret = ctx.env.CRON_SECRET;
