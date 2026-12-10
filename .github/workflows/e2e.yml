@@ -1,0 +1,40 @@
+name: E2E
+
+# Manual for now: it starts the whole local stack (compose + dev servers) on the runner.
+# Promote to every PR once it has a few green runs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  golden-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PW_CHANNEL: chromium
+      LOADTEST_PASSWORD: e2e-ci-password-not-secret
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start infrastructure
+        run: |
+          cp .env.example .env
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+          pnpm infra:up
+      - run: pnpm db:migrate
+      - run: pnpm --filter @roadside/server loadtest:seed -- --count 1
+      - run: pnpm --filter @roadside/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-traces
+          path: e2e/test-results
+          retention-days: 7
