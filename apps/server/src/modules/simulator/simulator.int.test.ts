@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { eq, schema } from '@roadside/database';
-import { ApiClient, Simulator, createDemoRequest, ensureBots } from '@roadside/simulator';
+import { ApiClient, Simulator, createDemoRequest } from '@roadside/simulator';
 
 import { createAdmin } from '../identity/create-admin.js';
 import { asApp, startHarness, testOrigins, waitFor, type Harness } from '../../test/harness.js';
@@ -40,7 +40,7 @@ describe('demo simulator', () => {
         serviceS: [0.5, 1],
       },
     });
-    const [bot] = await ensureBots(h.ctx.db.db, 1); // same bot, refreshed; gives us its base
+    const [bot] = sim.accounts;
     await waitFor(async () => sim.status().bots[0]?.state === 'idle', 15_000, 'bot online');
 
     const requestId = await createDemoRequest(
