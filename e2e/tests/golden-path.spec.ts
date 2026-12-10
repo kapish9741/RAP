@@ -40,17 +40,16 @@ test('guest request is accepted by a mechanic', async ({ browser }) => {
   const customer = await customerCtx.newPage();
   await customer.goto(`${CUSTOMER}/help`);
   await expect(customer.getByRole('link', { name: /112/ }).first()).toBeVisible(); // never hidden
+  // One sheet: location, vehicle and problem, then a confirm sheet with the price and details.
   await customer.getByRole('button', { name: 'Use my location' }).click();
-  await customer.getByLabel('Landmark or directions').fill('Near the clock tower');
-  await customer.getByRole('button', { name: 'Next' }).click();
-  await customer.getByRole('button', { name: /Bike or scooter/ }).click();
+  await customer.getByRole('button', { name: 'Bike or scooter' }).click();
   await customer.getByRole('button', { name: /Flat tyre/ }).click();
-  await customer.getByRole('button', { name: 'Next' }).click();
+  await customer.getByRole('button', { name: /Find a mechanic/ }).click();
+  await customer.getByLabel('Landmark or directions').fill('Near the clock tower');
   await customer.getByLabel('Your name').fill('E2E Guest');
   await customer.getByLabel('Mobile number').fill(`98${String(Date.now()).slice(-8)}`);
   await customer.getByRole('checkbox').check();
-  await customer.getByRole('button', { name: 'Next' }).click();
-  await customer.getByRole('button', { name: 'Request mechanic' }).click();
+  await customer.getByRole('button', { name: /Request mechanic/ }).click();
   await expect(customer.getByText('Finding a mechanic near you…')).toBeVisible();
 
   await mechanic.getByRole('button', { name: 'Accept' }).click({ timeout: 60_000 });
