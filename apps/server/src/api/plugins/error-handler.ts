@@ -7,6 +7,7 @@ import { UploadRejectedError } from '@roadside/storage';
 import { errorStatus, type ApiError, type ErrorCode } from '@roadside/contracts';
 
 import { AppError } from '../../errors.js';
+import { captureError } from '../../infra/sentry.js';
 
 function body(
   code: ErrorCode,
@@ -61,6 +62,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
     }
 
     request.log.error({ err: error }, 'unhandled error');
+    captureError(error, { requestId: request.id, route: request.routeOptions.url ?? 'unknown' });
     return reply.status(500).send(body('INTERNAL', 'Something went wrong', request.id));
   });
 

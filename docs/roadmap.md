@@ -41,7 +41,7 @@ Day 1 = 2026-12-06. Every phase ends with the end-of-phase report and waits for 
 - [x] **Phase 7 — Quotes, pricing and payments** (towing conversion ends the job with the visit fee and offers a new tow request; same-mechanic tow conversion is deferred)
 - [x] **Phase 8 — Admin dashboard**
 - [x] **Phase 9 — Email** (guests have no email address: they get push and the tracker instead)
-- [ ] **Phase 10 — Hardening**
+- [x] **Phase 10 — Hardening** (golden path covers guest request → acceptance; k6 has local numbers only, staging runs pending; the Bruno collection hasn't been run through the Bruno CLI)
 - [ ] **Phase 11 — Deployment**
 
 ## Exit criteria per phase (summary)

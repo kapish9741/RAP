@@ -1,0 +1,29 @@
+meta {
+  name: Submit quote
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/bookings/{{bookingId}}/quotes
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{mechanicOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "kind": "PART",
+        "description": "Tube",
+        "quantity": 1,
+        "unitPricePaise": 25000
+      }
+    ]
+  }
+}

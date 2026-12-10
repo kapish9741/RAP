@@ -1,0 +1,20 @@
+meta {
+  name: Approve mechanic
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/admin/mechanics/{{mechanicId}}/approve
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{adminOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {}
+}

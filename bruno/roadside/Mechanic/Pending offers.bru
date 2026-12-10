@@ -1,0 +1,15 @@
+meta {
+  name: Pending offers
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/v1/mechanic/offers
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.body[0]) bru.setVar('offerId', res.body[0].id);
+}

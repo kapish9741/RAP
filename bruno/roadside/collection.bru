@@ -1,0 +1,13 @@
+script:pre-request {
+  // Every mutation needs an Idempotency-Key (architecture §7.6); a fresh one per send.
+  const method = req.getMethod();
+  if (method !== 'GET' && !req.getHeader('idempotency-key')) {
+    req.setHeader('idempotency-key', require('crypto').randomUUID());
+  }
+}
+
+docs {
+  Roadside API collection. Pick the "local" environment, run "Auth/Sign in" (or "Sign up" and
+  follow the Mailpit link) so Bruno stores the session cookie, then call the other requests.
+  Guest-only requests use the `guestToken` variable set by "Requests/Create guest request".
+}

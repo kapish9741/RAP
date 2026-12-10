@@ -22,6 +22,7 @@
     "@roadside/notifications": "workspace:*",
     "@roadside/simulator": "workspace:*",
     "@roadside/storage": "workspace:*",
+    "@sentry/node": "11.16.0",
     "@socket.io/redis-adapter": "8.3.0",
     "@socket.io/redis-emitter": "5.1.0",
     "better-auth": "1.7.29",
@@ -56,6 +57,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "admin:create": "tsx --env-file-if-exists=../../.env src/cli/admin-create.ts",
     "vapid:generate": "tsx src/cli/vapid-generate.ts",
-    "sim:start": "tsx --env-file-if-exists=../../.env src/cli/simulate.ts"
+    "sim:start": "tsx --env-file-if-exists=../../.env src/cli/simulate.ts",
+    "loadtest:seed": "tsx --env-file-if-exists=../../.env src/cli/loadtest-seed.ts"
   }
 }

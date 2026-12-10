@@ -1,0 +1,11 @@
+meta {
+  name: Verification queue
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/admin/mechanics?status=SUBMITTED
+  body: none
+  auth: none
+}

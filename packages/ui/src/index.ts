@@ -17,3 +17,4 @@ export * from './theme.js';
 export { safeStorage } from './lib/storage.js';
 export * from './realtime/push.js';
 export * from './realtime/use-realtime.js';
+export { initClientSentry } from './sentry.js';

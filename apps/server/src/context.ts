@@ -9,6 +9,7 @@ import { createStorage, type Storage } from '@roadside/storage';
 
 import { allowedOrigins, type ServerEnv } from './env.js';
 import { createEmailTransport } from './infra/email.js';
+import { flushSentry } from './infra/sentry.js';
 import { startJobQueue, type JobQueue } from './infra/jobs.js';
 import { createLogger } from './infra/logger.js';
 import { createRealtimePublisher, type RealtimePublisher } from './infra/publisher.js';
@@ -103,6 +104,7 @@ export async function createAppContext(
         .catch((err: unknown) => logger.error({ err }, 'job queue stop failed'));
       redis.disconnect();
       await db.close();
+      await flushSentry().catch(() => false);
     },
   };
   return context;

@@ -1,0 +1,19 @@
+meta {
+  name: Retry after no mechanic
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v1/service-requests/{{requestId}}/retry
+  body: json
+  auth: none
+}
+
+headers {
+  authorization: Bearer {{guestToken}}
+}
+
+body:json {
+  {}
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Go online
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/mechanic/presence
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{mechanicOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {
+    "online": true,
+    "fix": {
+      "lat": 28.9955,
+      "lng": 77.0165,
+      "accuracyM": 12,
+      "recordedAt": {{$timestamp}}000
+    }
+  }
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Start onboarding
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/mechanic/onboarding
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{mechanicOrigin}}
+  x-requested-with: fetch
+}
+
+body:json {
+  {}
+}
