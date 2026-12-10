@@ -6,7 +6,7 @@ Scripts for the scenarios in the brief. **No numbers are claimed until they've b
 |---|---|---|
 | `health.js` | baseline latency through the stack | |
 | `request-creation.js` | estimate → create → cancel | per-IP rate limit is 10 creates/10 min: raise it on the target or spread load generators |
-| `location-ingest.js` | mechanic location ingestion at the 5 s cadence | seed mechanics first (below) |
+| `location-ingest.js` | mechanic location ingestion at the 5 s cadence | seed mechanics first (below); one IP can sign in only 20 mechanics/min unless `AUTH_RATE_LIMIT_PER_MINUTE` is raised on the target |
 | `socket-connections.js` | concurrent Socket.IO connections held open | guest-token auth |
 
 Concurrent acceptance is proven for correctness by the 50-way integration test (`apps/server/src/modules/dispatch/dispatch.int.test.ts`) rather than by k6.

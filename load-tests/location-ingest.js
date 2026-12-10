@@ -8,28 +8,32 @@ import { BASE_URL, MECHANIC_ORIGIN, PASSWORD, sonipatPoint } from './lib/config.
 const MECHANICS = Number(__ENV.MECHANICS || 50);
 export const options = {
   vus: MECHANICS,
-  duration: '2m',
+  duration: __ENV.DURATION || '2m',
   thresholds: {
     'http_req_duration{name:location}': ['p(95)<300'],
     'checks{name:location}': ['rate>0.99'],
   },
 };
 
-const headers = {
+const base = {
   'content-type': 'application/json',
   origin: MECHANIC_ORIGIN,
   'x-requested-with': 'fetch',
 };
+let headers = base;
 
 export default function () {
-  // Each VU is one mechanic; k6 keeps cookies per VU, so sign in once.
+  // Each VU is one mechanic and signs in once. k6 empties its cookie jar between iterations,
+  // so the session cookie is kept here and sent by hand.
   if (__ITER === 0) {
     const r = http.post(
       `${BASE_URL}/v1/auth/sign-in/email`,
       JSON.stringify({ email: `load-${__VU}@sim.roadside.invalid`, password: PASSWORD }),
-      { headers },
+      { headers: base },
     );
     check(r, { 'signed in': (x) => x.status === 200 });
+    const token = r.cookies['roadside.session_token']?.[0]?.value ?? '';
+    headers = { ...base, cookie: `roadside.session_token=${token}` };
     const p = sonipatPoint();
     http.post(
       `${BASE_URL}/v1/mechanic/presence`,
