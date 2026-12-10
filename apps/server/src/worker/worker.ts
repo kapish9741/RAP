@@ -5,7 +5,8 @@ import { runDispatchRound } from '../modules/dispatch/round.js';
 import { deliverPush } from '../modules/push/push.js';
 import { autoConfirmPayment } from '../modules/money/payments.js';
 import { expireQuote } from '../modules/money/quotes.js';
-import { deleteOldLocations, sweepStalePresence } from '../modules/presence/presence.js';
+import { runDailyMaintenance } from '../modules/maintenance/maintenance.js';
+import { sweepStalePresence } from '../modules/presence/presence.js';
 import type { JobData } from '../infra/jobs.js';
 import { emailSendHandler } from './handlers/email-send.js';
 
@@ -68,10 +69,10 @@ export async function startWorker(ctx: AppContext): Promise<void> {
     if (closed > 0) ctx.logger.info({ closed }, 'closed stale presence sessions');
   });
   await boss.work('maintenance.daily', { pollingIntervalSeconds: 30 }, async () => {
-    const deleted = await deleteOldLocations(ctx.db.db, ctx.env.LOCATION_RETENTION_DAYS);
+    const result = await runDailyMaintenance(ctx.db.db, ctx.env.LOCATION_RETENTION_DAYS);
     ctx.logger.info(
-      { deleted, retentionDays: ctx.env.LOCATION_RETENTION_DAYS },
-      'location retention applied',
+      { ...result, retentionDays: ctx.env.LOCATION_RETENTION_DAYS },
+      'daily maintenance done',
     );
   });
 
