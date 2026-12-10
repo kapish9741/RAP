@@ -48,6 +48,8 @@ export interface MapViewProps {
   dark?: boolean;
   lang?: 'en' | 'hi';
   fitToMarkers?: boolean;
+  /** Zoom buttons; off for full-bleed maps where floating controls sit on top. */
+  controls?: boolean;
   onPick?: (point: LatLng) => void;
   className?: string;
   noBasemapLabel?: string;
@@ -157,7 +159,9 @@ export default function MapView(props: MapViewProps) {
       zoom: props.zoom ?? 13,
       attributionControl: { compact: true },
     });
-    instance.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    if (props.controls !== false) {
+      instance.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    }
     instance.on('click', (e: MapMouseEvent) =>
       onPick.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }),
     );
