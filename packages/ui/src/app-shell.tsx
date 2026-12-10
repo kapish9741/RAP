@@ -17,9 +17,12 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-          <span className="text-sm font-semibold tracking-tight">{title}</span>
+      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
+          <span className="flex items-center gap-2 text-base font-extrabold tracking-tight">
+            <span aria-hidden className="size-2.5 rounded-full bg-primary" />
+            {title}
+          </span>
           <div className="flex items-center gap-1">
             {actions}
             <LanguageToggle />
@@ -36,9 +39,9 @@ export function AppShell({
 export function EmergencyNotice() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="animate-rise flex flex-col gap-3 rounded-2xl border bg-card p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="text-muted-foreground">{t('emergency.notice')}</p>
-      <Button asChild variant="outline" size="lg" className="shrink-0">
+      <Button asChild variant="destructive" size="lg" className="shrink-0 rounded-full">
         <a href="tel:112">
           <Phone />
           {t('emergency.call')}

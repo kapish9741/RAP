@@ -8,7 +8,7 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
     <select
       data-slot="select"
       className={cn(
-        'h-11 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm',
+        'h-12 w-full rounded-xl border-[1.5px] border-input bg-muted px-3.5 text-base outline-none transition-[background-color,border-color,box-shadow] focus-visible:border-ring focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-ring/15 disabled:opacity-50 md:text-sm',
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
     <textarea
       data-slot="textarea"
       className={cn(
-        'min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm',
+        'min-h-20 w-full rounded-xl border-[1.5px] border-input bg-muted px-3.5 py-2.5 text-base outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-ring/15 md:text-sm',
         className,
       )}
       {...props}
@@ -38,7 +38,7 @@ export function CheckRow({
   return (
     <label
       className={cn(
-        'flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 text-sm has-[:checked]:border-primary',
+        'pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] px-3.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent',
         className,
       )}
     >
