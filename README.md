@@ -1,4 +1,4 @@
-# Roadside Platform
+# Roadside Assistance Platform
 
 A roadside assistance marketplace that connects people whose car or bike has broken down with nearby verified mechanics. The pilot runs in Sonipat, Haryana, as three installable web apps (customer, mechanic, admin) in English and Hindi. It is not an emergency service: the request screen always links to 112.
 
